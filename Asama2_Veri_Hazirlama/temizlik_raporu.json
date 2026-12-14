@@ -1,0 +1,72 @@
+{
+  "ham_satir": 1067371,
+  "temiz_satir": 1003214,
+  "urun_sayisi": 600,
+  "hafta_sayisi": 106,
+  "model_satiri": 55017,
+  "adimlar": [
+    {
+      "adim": "Tekrar eden kayıtlar",
+      "aciklama": "Birebir aynı olan işlem satırları silindi",
+      "once": 1067371,
+      "sonra": 1033036,
+      "etkilenen": 34335
+    },
+    {
+      "adim": "İptal / iade faturaları",
+      "aciklama": "'C' ile başlayan iptal faturaları tüketim sayılmaz, çıkarıldı",
+      "once": 1033036,
+      "sonra": 1013932,
+      "etkilenen": 19104
+    },
+    {
+      "adim": "Negatif / sıfır miktar",
+      "aciklama": "Hasar, kayıp, sayım düzeltmesi gibi stok düzeltme hareketleri çıkarıldı",
+      "once": 1013932,
+      "sonra": 1010539,
+      "etkilenen": 3393
+    },
+    {
+      "adim": "Sıfır / negatif fiyat",
+      "aciklama": "Fiyatı 0 veya negatif olan hatalı girişler çıkarıldı",
+      "once": 1010539,
+      "sonra": 1007913,
+      "etkilenen": 2626
+    },
+    {
+      "adim": "Ürün olmayan kodlar",
+      "aciklama": "Kargo (POST), banka ücreti, manuel düzeltme (M), test, hediye çeki vb. çıkarıldı",
+      "once": 1007913,
+      "sonra": 1003214,
+      "etkilenen": 4699
+    },
+    {
+      "adim": "Eksik ürün açıklaması",
+      "aciklama": "0 eksik açıklama aynı ürün kodunun en sık açıklamasıyla dolduruldu, doldurulamayanlar silindi",
+      "once": 1003214,
+      "sonra": 1003214,
+      "etkilenen": 0
+    },
+    {
+      "adim": "Eksik haftalık hareketler",
+      "aciklama": "600 ürün x 106 hafta tablosunda satış kaydı olmayan haftalar 0 ile tamamlandı",
+      "once": 55373,
+      "sonra": 63600,
+      "etkilenen": 8227
+    },
+    {
+      "adim": "Aykırı talep değerleri",
+      "aciklama": "Ürün bazında Q3 + 3·IQR üst sınırını aşan haftalık talepler sınıra kırpıldı",
+      "once": 63600,
+      "sonra": 63600,
+      "etkilenen": 1924
+    },
+    {
+      "adim": "Yetersiz geçmiş / gelecek",
+      "aciklama": "İlk 12 hafta (geçmiş ortalaması yok) ve son haftalar (hedef hesaplanamaz) modelden çıkarıldı",
+      "once": 63600,
+      "sonra": 55017,
+      "etkilenen": 8583
+    }
+  ]
+}
