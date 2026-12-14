@@ -1,0 +1,10 @@
+﻿# Ham veri büyük (45 MB); Asama1_Veri_Yukleme/veri_yukle.py otomatik indirir
+veri_seti/*.xlsx
+veri_seti/ara/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.claude/
+.vscode/
+.idea/
