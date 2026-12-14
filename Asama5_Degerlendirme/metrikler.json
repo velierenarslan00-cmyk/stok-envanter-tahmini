@@ -1,0 +1,239 @@
+{
+  "egitim_satiri": 40800,
+  "test_satiri": 10617,
+  "test_baslangic": "2011-07-18",
+  "cv_kat": 5,
+  "cv_kat_donemleri": [
+    "2010-07-19 → 2010-09-20",
+    "2010-09-27 → 2010-11-22",
+    "2010-11-29 → 2011-01-24",
+    "2011-01-31 → 2011-03-28",
+    "2011-04-04 → 2011-05-30"
+  ],
+  "secilen_model": "KNN Regresyon (İyileştirilmiş)",
+  "sonuclar": [
+    {
+      "model": "Basit Kural (8h ort. × ufuk)",
+      "asama": "Referans",
+      "RMSE": 313.7957564659585,
+      "MAE": 142.73679005368749,
+      "R2": 0.6852568138268678,
+      "WAPE": 43.27486674323493
+    },
+    {
+      "model": "Doğrusal Regresyon",
+      "asama": "Temel",
+      "RMSE": 288.0173925742411,
+      "MAE": 143.512492353993,
+      "R2": 0.734845114616371,
+      "WAPE": 43.510043768482,
+      "CV_RMSE_ort": 312.2689434718447,
+      "CV_RMSE_std": 34.709671111316,
+      "CV_MAE_ort": 176.06664471031718,
+      "CV_R2_ort": 0.5055023809165181,
+      "CV_R2_std": 0.2964324576966685,
+      "parametreler": {},
+      "sure_sn": 3.5
+    },
+    {
+      "model": "Doğrusal Regresyon",
+      "asama": "İyileştirilmiş",
+      "RMSE": 288.00803131507115,
+      "MAE": 143.22214747892488,
+      "R2": 0.7348623506814684,
+      "WAPE": 43.42201715828972,
+      "CV_RMSE_ort": 311.56378685974425,
+      "CV_RMSE_std": 35.42411157644441,
+      "CV_MAE_ort": 175.4109802054369,
+      "CV_R2_ort": 0.5072627474333585,
+      "CV_R2_std": 0.29801438891858156,
+      "parametreler": {
+        "alpha": 100
+      },
+      "sure_sn": 3.8
+    },
+    {
+      "model": "Polinomsal Regresyon",
+      "asama": "Temel",
+      "RMSE": 303.18987259691175,
+      "MAE": 151.27361645996166,
+      "R2": 0.7061730780976383,
+      "WAPE": 45.863057391228985,
+      "CV_RMSE_ort": 1034.958044305565,
+      "CV_RMSE_std": 808.0822828613673,
+      "CV_MAE_ort": 846.4408418679902,
+      "CV_R2_ort": -7.738145422026854,
+      "CV_R2_std": 12.943520936508286,
+      "parametreler": {},
+      "sure_sn": 0.4
+    },
+    {
+      "model": "Polinomsal Regresyon",
+      "asama": "İyileştirilmiş",
+      "RMSE": 309.0553324582734,
+      "MAE": 141.67092965403165,
+      "R2": 0.69469445848462,
+      "WAPE": 42.95171973436183,
+      "CV_RMSE_ort": 318.14642977928287,
+      "CV_RMSE_std": 26.916393224590177,
+      "CV_MAE_ort": 178.61230574884368,
+      "CV_R2_ort": 0.49371621001438487,
+      "CV_R2_std": 0.2665030655060969,
+      "parametreler": {
+        "alpha": 3000
+      },
+      "sure_sn": 1.6
+    },
+    {
+      "model": "KNN Regresyon",
+      "asama": "Temel",
+      "RMSE": 331.69961501688465,
+      "MAE": 162.03223226900255,
+      "R2": 0.6483163813981492,
+      "WAPE": 49.1248490099335,
+      "CV_RMSE_ort": 333.04090749315344,
+      "CV_RMSE_std": 43.96865495880084,
+      "CV_MAE_ort": 182.55354382716047,
+      "CV_R2_ort": 0.445965421664906,
+      "CV_R2_std": 0.3088549775885893,
+      "parametreler": {},
+      "sure_sn": 0.9
+    },
+    {
+      "model": "KNN Regresyon",
+      "asama": "İyileştirilmiş",
+      "RMSE": 311.1668947899222,
+      "MAE": 149.51898799856448,
+      "R2": 0.6905083214918475,
+      "WAPE": 45.33109003493429,
+      "CV_RMSE_ort": 308.00796022412317,
+      "CV_RMSE_std": 40.54781844726491,
+      "CV_MAE_ort": 168.42986324612679,
+      "CV_R2_ort": 0.5465670370075204,
+      "CV_R2_std": 0.2040085009515859,
+      "parametreler": {
+        "n_neighbors": 50,
+        "weights": "distance"
+      },
+      "sure_sn": 3.6
+    }
+  ],
+  "cv_r2_katlar": {
+    "Doğrusal Regresyon (Temel)": [
+      0.7016381662573207,
+      0.7292561599191747,
+      -0.0724724650162547,
+      0.5383086220210285,
+      0.6307814214013214
+    ],
+    "Doğrusal Regresyon (İyileştirilmiş)": [
+      0.703431105459464,
+      0.729119955900899,
+      -0.07507244853128126,
+      0.5461328839022512,
+      0.6327022404354598
+    ],
+    "Polinomsal Regresyon (Temel)": [
+      -5.609848807140745,
+      0.6084012322630381,
+      -0.28435375126519236,
+      -33.24335461463379,
+      -0.16157116935757765
+    ],
+    "Polinomsal Regresyon (İyileştirilmiş)": [
+      0.7151393855240542,
+      0.7205968039444217,
+      -0.003086665559323354,
+      0.4604018236761519,
+      0.5755297024866199
+    ],
+    "KNN Regresyon (Temel)": [
+      0.7024520222118769,
+      0.6522076594654721,
+      -0.13758077914197853,
+      0.40436635078439,
+      0.6083818550047696
+    ],
+    "KNN Regresyon (İyileştirilmiş)": [
+      0.6893236705211239,
+      0.698339776687235,
+      0.16367390880651678,
+      0.5065714319003252,
+      0.6749263971224009
+    ]
+  },
+  "grup_hatalari": [
+    {
+      "urun_grubu": "Aydınlatma & Mum",
+      "RMSE": 260.454,
+      "MAE": 162.251,
+      "R2": 0.651,
+      "WAPE": 43.498
+    },
+    {
+      "urun_grubu": "Diğer",
+      "RMSE": 120.111,
+      "MAE": 74.227,
+      "R2": 0.376,
+      "WAPE": 56.237
+    },
+    {
+      "urun_grubu": "Ev Dekorasyonu",
+      "RMSE": 270.693,
+      "MAE": 144.46,
+      "R2": 0.588,
+      "WAPE": 50.895
+    },
+    {
+      "urun_grubu": "Kırtasiye & Hediye Paketi",
+      "RMSE": 170.5,
+      "MAE": 104.209,
+      "R2": 0.344,
+      "WAPE": 51.944
+    },
+    {
+      "urun_grubu": "Mutfak & Sofra",
+      "RMSE": 425.513,
+      "MAE": 168.408,
+      "R2": 0.693,
+      "WAPE": 41.7
+    },
+    {
+      "urun_grubu": "Noel & Sezonluk",
+      "RMSE": 780.291,
+      "MAE": 442.785,
+      "R2": 0.581,
+      "WAPE": 52.946
+    },
+    {
+      "urun_grubu": "Oyuncak & Çocuk",
+      "RMSE": 253.164,
+      "MAE": 148.183,
+      "R2": 0.643,
+      "WAPE": 57.089
+    },
+    {
+      "urun_grubu": "Çanta & Saklama",
+      "RMSE": 326.74,
+      "MAE": 201.419,
+      "R2": 0.755,
+      "WAPE": 38.713
+    }
+  ],
+  "ozellikler": [
+    "onceki_hafta",
+    "ort_4h",
+    "ort_8h",
+    "ort_12h",
+    "std_8h",
+    "gecen_yil_ayni_donem",
+    "birim_fiyat",
+    "satis_sikligi_12h",
+    "trend",
+    "gecen_yil_var",
+    "tedarik_suresi_hafta",
+    "hafta_sin",
+    "hafta_cos",
+    "urun_grubu"
+  ]
+}
