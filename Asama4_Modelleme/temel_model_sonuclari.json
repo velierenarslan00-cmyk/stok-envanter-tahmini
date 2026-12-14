@@ -1,0 +1,50 @@
+{
+  "egitim_satiri": 40800,
+  "test_satiri": 10617,
+  "ozellikler": [
+    "onceki_hafta",
+    "ort_4h",
+    "ort_8h",
+    "ort_12h",
+    "std_8h",
+    "gecen_yil_ayni_donem",
+    "birim_fiyat",
+    "satis_sikligi_12h",
+    "trend",
+    "gecen_yil_var",
+    "tedarik_suresi_hafta",
+    "hafta_sin",
+    "hafta_cos",
+    "urun_grubu"
+  ],
+  "sonuclar": [
+    {
+      "model": "Basit Kural (8h ort. × ufuk)",
+      "RMSE": 313.7957564659585,
+      "MAE": 142.73679005368749,
+      "R2": 0.6852568138268678,
+      "WAPE": 43.27486674323493
+    },
+    {
+      "model": "Doğrusal Regresyon",
+      "RMSE": 288.0173925742411,
+      "MAE": 143.512492353993,
+      "R2": 0.734845114616371,
+      "WAPE": 43.510043768482
+    },
+    {
+      "model": "Polinomsal Regresyon",
+      "RMSE": 303.18987259691175,
+      "MAE": 151.27361645996166,
+      "R2": 0.7061730780976383,
+      "WAPE": 45.863057391228985
+    },
+    {
+      "model": "KNN Regresyon",
+      "RMSE": 331.69961501688465,
+      "MAE": 162.03223226900255,
+      "R2": 0.6483163813981492,
+      "WAPE": 49.1248490099335
+    }
+  ]
+}
