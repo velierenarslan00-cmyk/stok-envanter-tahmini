@@ -1,0 +1,375 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok ve Envanter İhtiyacı Tahmini</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--koyu:#1d3557;--ana:#2a9d8f;--acik:#e9f5f3;--kirmizi:#e63946;--turuncu:#f4a261;--gri:#6b7280;--zemin:#f5f7fa;--kart:#fff;--cizgi:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--zemin);color:#1f2937;line-height:1.5}
+header{background:linear-gradient(120deg,var(--koyu),var(--ana));color:#fff;padding:22px 32px}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+.ogrenci{float:right;text-align:right;font-size:.85rem;opacity:.95}
+nav{background:var(--kart);border-bottom:1px solid var(--cizgi);padding:0 24px;position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;padding:14px 16px;font-size:.92rem;cursor:pointer;color:var(--gri);border-bottom:3px solid transparent;white-space:nowrap}
+nav button.aktif{color:var(--koyu);border-color:var(--ana);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:24px}
+section{display:none} section.aktif{display:block}
+h2{color:var(--koyu);margin:8px 0 16px;font-size:1.3rem}
+h3{color:var(--koyu);margin:0 0 12px;font-size:1.05rem}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:20px;margin-bottom:20px}
+.izgara{display:grid;gap:16px}
+.i4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.i2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.kpi{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:16px}
+.kpi .d{font-size:1.6rem;font-weight:700;color:var(--koyu)}
+.kpi .e{font-size:.8rem;color:var(--gri)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--cizgi);text-align:left}
+th{background:var(--acik);color:var(--koyu);font-weight:600}
+td.s,th.s{text-align:right}
+tr.vurgu td{background:#fff8e1;font-weight:600}
+img.grafik{width:100%;border-radius:8px;border:1px solid var(--cizgi);background:#fff}
+.adimlar{counter-reset:a;list-style:none;padding:0;margin:0}
+.adimlar li{counter-increment:a;padding:10px 0 10px 44px;position:relative;border-bottom:1px dashed var(--cizgi)}
+.adimlar li:before{content:counter(a);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--ana);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+label{display:block;font-size:.82rem;color:var(--gri);margin:10px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:.92rem}
+button.ana{background:var(--ana);color:#fff;border:0;padding:11px 18px;border-radius:8px;font-size:.95rem;cursor:pointer;margin-top:14px;width:100%}
+button.ana:hover{background:#21867a}
+.sekme2{display:flex;gap:8px;margin-bottom:8px}
+.sekme2 button{flex:1;padding:8px;border:1px solid var(--cizgi);background:#fff;border-radius:8px;cursor:pointer}
+.sekme2 button.aktif{background:var(--koyu);color:#fff}
+.rozet{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:.85rem;color:#fff}
+.ACİL{background:var(--kirmizi)} .SİPARİŞ{background:var(--turuncu)} .STOK{background:var(--ana)}
+.sonuc-buyuk{font-size:2.4rem;font-weight:800;color:var(--koyu)}
+.cubuk{height:14px;background:#eef2f7;border-radius:8px;overflow:hidden;margin:6px 0 2px;position:relative}
+.cubuk div{height:100%}
+.not{font-size:.82rem;color:var(--gri)}
+.liste{max-height:220px;overflow:auto;border:1px solid var(--cizgi);border-radius:8px;margin-top:6px}
+.liste div{padding:7px 10px;cursor:pointer;font-size:.85rem;border-bottom:1px solid #f1f1f1}
+.liste div:hover{background:var(--acik)}
+code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:.85em}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto;font-size:.8rem}
+footer{text-align:center;color:var(--gri);font-size:.8rem;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="ogrenci">Veli Eren Arslan<br>363425028</div>
+  <h1>📦 Stok ve Envanter İhtiyacı Tahmini</h1>
+  <p>Veri Bilimi ve Uygulamalı Makine Öğrenmesi · Tedarik süresi, mevsimsellik ve geçmiş tüketim hızına göre optimum stok tahmini</p>
+</header>
+<nav id="menu">
+  <button data-s="genel" class="aktif">Genel Bakış</button>
+  <button data-s="veri">1 · Veri Hazırlama</button>
+  <button data-s="eda">2 · İstatistik & EDA</button>
+  <button data-s="model">3-4 · Modeller & Değerlendirme</button>
+  <button data-s="tahmin">5 · Tahmin Demo</button>
+  <button data-s="liste">Sipariş Listesi</button>
+  <button data-s="api">API</button>
+</nav>
+<main>
+
+<section id="genel" class="aktif">
+  <div class="izgara i4" id="kpiler"></div>
+  <div class="izgara i2">
+    <div class="kart">
+      <h3>Proje Hedefi</h3>
+      <p>Bir perakende işletmesinin her ürünü için <b>bir sonraki sipariş gelene kadar ihtiyaç duyulacak stok miktarını</b> tahmin etmek ve
+      eldeki stokla karşılaştırarak <b>kaç adet sipariş verilmesi gerektiğini</b> önermek.</p>
+      <p><b>Hedef değişken:</b> <code>stok_ihtiyacı</code> = önümüzdeki (tedarik süresi + 1 hafta gözden geçirme) dönemdeki toplam talep.<br>
+      <b>Sipariş miktarı</b> = tahmini ihtiyaç + güvenlik stoğu − (eldeki + yoldaki stok)</p>
+      <p class="not">Veri seti: UCI Machine Learning Repository – <i>Online Retail II</i>. İngiltere merkezli bir hediyelik eşya toptancısının
+      01.12.2009 – 09.12.2011 arasındaki gerçek satış işlemleri.</p>
+    </div>
+    <div class="kart">
+      <h3>Proje Aşamaları</h3>
+      <ol class="adimlar">
+        <li><b>Veri Hazırlama:</b> hatalı/eksik stok hareketlerinin temizlenmesi, geçmiş tüketim ortalaması özellikleri</li>
+        <li><b>İstatistik & EDA:</b> ürün gruplarına göre stok devir hızı, korelasyon ve dağılım grafikleri</li>
+        <li><b>Modelleme:</b> Doğrusal, Polinomsal ve KNN Regresyon</li>
+        <li><b>Değerlendirme & İyileştirme:</b> RMSE, MAE, R², zaman serisi cross-validation, hiperparametre ayarı</li>
+        <li><b>Sunum & API:</b> FastAPI ile sipariş miktarı döndüren servis ve bu web demo</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="veri">
+  <h2>1 · Veri Hazırlama</h2>
+  <div class="izgara i4" id="veriKpi"></div>
+  <div class="kart"><h3>Temizlik Adımları</h3><table id="temizlikTablo"></table></div>
+  <div class="izgara i2">
+    <div class="kart"><h3>Ham Veride Eksik Değerler</h3><table id="eksikTablo"></table>
+      <p class="not">Müşteri numarası eksikliği stok hesabını etkilemediği için satırlar silinmedi. Eksik ürün açıklamalarının tamamı
+      fiyatı 0 olan hatalı satırlardaydı ve o adımda temizlendi.</p></div>
+    <div class="kart"><h3>Üretilen Özellikler</h3>
+      <table>
+        <tr><th>Özellik</th><th>Açıklama</th></tr>
+        <tr><td>ort_4h / ort_8h / ort_12h</td><td>Son 4, 8, 12 haftanın ortalama tüketimi (tüketim hızı)</td></tr>
+        <tr><td>onceki_hafta</td><td>Bu haftanın satışı (gecikme / lag)</td></tr>
+        <tr><td>std_8h</td><td>Son 8 haftalık satışların standart sapması (belirsizlik)</td></tr>
+        <tr><td>satis_sikligi_12h</td><td>Son 12 haftada satış olan haftaların oranı</td></tr>
+        <tr><td>trend</td><td>Kısa dönem / uzun dönem ortalama oranı</td></tr>
+        <tr><td>gecen_yil_ayni_donem</td><td>Geçen yıl aynı haftalardaki ortalama satış (mevsimsellik)</td></tr>
+        <tr><td>hafta_sin / hafta_cos</td><td>Yılın haftasının döngüsel kodlaması (mevsimsellik)</td></tr>
+        <tr><td>tedarik_suresi_hafta</td><td>Siparişin gelme süresi</td></tr>
+        <tr><td>urun_grubu, birim_fiyat</td><td>Ürün açıklamasından çıkarılan grup ve medyan fiyat</td></tr>
+      </table>
+      <p class="not" id="tedarikNot"></p>
+    </div>
+  </div>
+</section>
+
+<section id="eda">
+  <h2>2 · İstatistik ve Keşifçi Veri Analizi</h2>
+  <div class="kart"><h3>Ürün Gruplarına Göre Stok Devir Hızı İstatistikleri</h3>
+    <div style="overflow-x:auto"><table id="istTablo"></table></div>
+    <p class="not">Stok devir hızı = yıllık satış / ortalama stok. Veri setinde stok seviyesi bulunmadığından, haftalık gözden geçirmeli
+    hedef stok politikası ile 600 ürün için stok simülasyonu yapılarak hesaplanmıştır. Yüksek devir hızı stoğun hızlı eridiğini gösterir.</p>
+  </div>
+  <div class="izgara i2" id="edaGrafikler"></div>
+</section>
+
+<section id="model">
+  <h2>3-4 · Modelleme, Değerlendirme ve İyileştirme</h2>
+  <div class="kart" id="modelBilgi"></div>
+  <div class="kart"><h3>Test Sonuçları ve Cross-Validation</h3><div style="overflow-x:auto"><table id="metrikTablo"></table></div>
+    <p class="not">RMSE ve MAE adet cinsindendir (düşük olan iyi). WAPE: ağırlıklı mutlak yüzde hata. CV: 5 katlı, zamana göre genişleyen pencere;
+    her katta eğitim ile doğrulama arasında hedef penceresi kadar boşluk bırakılarak veri sızıntısı önlenmiştir.</p></div>
+  <div class="izgara i2">
+    <div class="kart"><h3>RMSE Karşılaştırması</h3><canvas id="rmseGrafik"></canvas></div>
+    <div class="kart"><h3>Cross-Validation R² (ortalama ± std)</h3><canvas id="cvGrafik"></canvas></div>
+  </div>
+  <div class="izgara i2" id="modelGrafikler"></div>
+  <div class="kart"><h3>Seçilen Modelin Ürün Gruplarına Göre Test Hatası</h3><table id="grupHata"></table></div>
+</section>
+
+<section id="tahmin">
+  <h2>5 · Sipariş Miktarı Tahmini</h2>
+  <div class="izgara i2">
+    <div class="kart">
+      <div class="sekme2"><button id="modUrun" class="aktif">Veri setinden ürün seç</button><button id="modManuel">Manuel giriş</button></div>
+      <div id="urunAlan">
+        <label>Ürün ara (kod veya isim)</label>
+        <input id="urunAra" placeholder="ör. LUNCH BAG, 85123A, CANDLE">
+        <div class="liste" id="urunListe"></div>
+        <p class="not" id="seciliUrun">Henüz ürün seçilmedi.</p>
+      </div>
+      <div id="manuelAlan" style="display:none">
+        <label>Ürün grubu</label><select id="grup"></select>
+      </div>
+      <div class="izgara" style="grid-template-columns:1fr 1fr;gap:0 12px">
+        <div><label>Mevcut stok (adet)</label><input id="stok" type="number" min="0" value="300"></div>
+        <div><label>Yoldaki sipariş (adet)</label><input id="yolda" type="number" min="0" value="0"></div>
+        <div><label>Haftalık satış hızı (adet)</label><input id="hiz" type="number" min="0" value="120"></div>
+        <div><label>Satış std (opsiyonel)</label><input id="std" type="number" min="0" placeholder="otomatik"></div>
+        <div><label>Tedarik süresi (hafta)</label><input id="tedarik" type="number" min="1" max="12" placeholder="grup varsayılanı"></div>
+        <div><label>Servis seviyesi</label><select id="servis"><option value="0.90">%90</option><option value="0.95" selected>%95</option><option value="0.99">%99</option></select></div>
+        <div style="grid-column:1/3"><label>Tahmin tarihi (mevsimsellik)</label><input id="tarih" type="date"></div>
+      </div>
+      <button class="ana" id="hesapla">Sipariş Miktarını Hesapla</button>
+    </div>
+    <div class="kart" id="sonuc"><h3>Sonuç</h3><p class="not">Formu doldurup hesapla butonuna basın.</p></div>
+  </div>
+  <div class="kart" id="gecmisKart" style="display:none"><h3>Son 52 Haftalık Satış Geçmişi</h3><canvas id="gecmisGrafik" height="90"></canvas></div>
+</section>
+
+<section id="liste">
+  <h2>Bu Hafta Sipariş Edilmesi Gerekenler</h2>
+  <div class="kart"><p class="not">600 ürünün her biri için, stok simülasyonundan gelen güncel stok ve seçilen model kullanılarak sipariş önerisi hesaplanır
+    (veri setinin son haftası: Aralık 2011).</p>
+    <div style="display:flex;gap:12px;align-items:end;max-width:420px"><div style="flex:1"><label>Servis seviyesi</label>
+    <select id="listeServis"><option value="0.90">%90</option><option value="0.95" selected>%95</option><option value="0.99">%99</option></select></div>
+    <button class="ana" style="width:auto;margin:0" id="listeYukle">Listeyi Oluştur</button></div>
+  </div>
+  <div class="izgara i4" id="listeOzet"></div>
+  <div class="kart"><div style="overflow-x:auto"><table id="listeTablo"></table></div></div>
+</section>
+
+<section id="api">
+  <h2>API Kullanımı</h2>
+  <div class="kart">
+    <p>Etkileşimli dokümantasyon: <a href="/docs" target="_blank">/docs (Swagger)</a></p>
+    <table>
+      <tr><th>Uç nokta</th><th>Açıklama</th></tr>
+      <tr><td><code>POST /api/tahmin</code></td><td>Mevcut stok ve satış hızına göre sipariş miktarı</td></tr>
+      <tr><td><code>GET /api/siparis-listesi</code></td><td>Tüm ürünler için sipariş önerisi</td></tr>
+      <tr><td><code>GET /api/urunler?q=</code></td><td>Ürün arama</td></tr>
+      <tr><td><code>GET /api/urun/{kod}</code></td><td>Ürünün güncel durumu ve satış geçmişi</td></tr>
+      <tr><td><code>GET /api/ozet</code></td><td>Veri, temizlik, EDA ve model sonuçları</td></tr>
+    </table>
+    <h3 style="margin-top:18px">Örnek istek</h3>
+<pre>curl -X POST http://127.0.0.1:8000/api/tahmin -H "Content-Type: application/json" -d '{
+  "urun_grubu": "Mutfak & Sofra",
+  "mevcut_stok": 300,
+  "haftalik_satis_hizi": 120,
+  "tedarik_suresi_hafta": 3,
+  "servis_seviyesi": "0.95"
+}'</pre>
+    <h3>Örnek yanıt</h3><pre id="ornekYanit">Yükleniyor...</pre>
+  </div>
+</section>
+</main>
+<footer>Veli Eren Arslan · 363425028 · Veri Bilimi ve Uygulamalı Makine Öğrenmesi</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const sayi = (x, b = 0) => x == null ? "–" : Number(x).toLocaleString("tr-TR", {maximumFractionDigits: b, minimumFractionDigits: b});
+let OZET, seciliKod = null, mod = "urun", gecmisChart;
+
+document.querySelectorAll("#menu button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#menu button, section").forEach(e => e.classList.remove("aktif"));
+  b.classList.add("aktif"); $("#" + b.dataset.s).classList.add("aktif");
+});
+
+function tablo(el, basliklar, satirlar, sagaYasli = []) {
+  el.innerHTML = "<tr>" + basliklar.map((b, i) => `<th class="${sagaYasli.includes(i) ? "s" : ""}">${b}</th>`).join("") + "</tr>" +
+    satirlar.map(r => `<tr class="${r.vurgu ? "vurgu" : ""}">` + (r.h || r).map((h, i) => `<td class="${sagaYasli.includes(i) ? "s" : ""}">${h}</td>`).join("") + "</tr>").join("");
+}
+const kpi = (d, e) => `<div class="kpi"><div class="d">${d}</div><div class="e">${e}</div></div>`;
+const grafik = (ad, baslik, aciklama = "") => `<div class="kart"><h3>${baslik}</h3><img class="grafik" src="/grafik/${ad}" alt="${baslik}">${aciklama ? `<p class="not">${aciklama}</p>` : ""}</div>`;
+
+async function yukle() {
+  OZET = await (await fetch("/api/ozet")).json();
+  const t = OZET.temizlik, m = OZET.modeller;
+  const sec = m.sonuclar.find(s => `${s.model} (${s.asama})` === m.secilen_model);
+  $("#kpiler").innerHTML = kpi(sayi(OZET.ham.satir_sayisi), "ham işlem satırı") + kpi(sayi(t.urun_sayisi), "modellenen ürün") +
+    kpi(sayi(t.model_satiri), "ürün-hafta gözlemi") + kpi(m.secilen_model.replace(" (", "<br><small>("), "seçilen model") +
+    kpi(sayi(sec.R2, 3), "test R²") + kpi(sayi(sec.MAE, 1), "test MAE (adet)");
+
+  // Veri hazırlama
+  $("#veriKpi").innerHTML = kpi(sayi(t.ham_satir), "ham satır") + kpi(sayi(t.temiz_satir), "temiz işlem satırı") +
+    kpi(sayi(t.hafta_sayisi), "hafta") + kpi(sayi(t.urun_sayisi), "ürün (en az %60 haftada satılan, en çok satan 600)");
+  tablo($("#temizlikTablo"), ["Adım", "Açıklama", "Etkilenen"], t.adimlar.map(a => [a.adim, a.aciklama, sayi(a.etkilenen)]), [2]);
+  tablo($("#eksikTablo"), ["Sütun", "Eksik değer"], Object.entries(OZET.ham.eksik_degerler).map(([k, v]) => [k, sayi(v)]), [1]);
+  $("#tedarikNot").innerHTML = "<b>Tedarik süresi varsayımı:</b> veri setinde bulunmadığından grup bazında atanmış, ürün bazında ±1 hafta sapma eklenmiştir: " +
+    Object.entries(OZET.tedarik_varsayimi).map(([g, h]) => `${g}: ${h} hf`).join(" · ");
+
+  // EDA
+  const ist = OZET.eda.grup_istatistikleri;
+  tablo($("#istTablo"), ["Ürün grubu", "Ürün", "Devir hızı ort.", "Std", "Min", "Medyan", "Max", "Stokta kalma (gün)", "Haftalık talep ort.", "Karşılama oranı", "Tedarik (hf)"],
+    ist.map(r => [r.urun_grubu, r.urun_sayisi, sayi(r.devir_hizi_ort, 2), sayi(r.devir_hizi_std, 2), sayi(r.devir_hizi_min, 2), sayi(r.devir_hizi_medyan, 2),
+      sayi(r.devir_hizi_max, 2), sayi(r.stokta_kalma_gun_ort, 1), sayi(r.haftalik_talep_ort, 1), "%" + sayi(r.karsilama_orani_ort * 100, 1), sayi(r.tedarik_suresi_ort, 1)]),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const kor = Object.entries(OZET.eda.hedefle_korelasyon).slice(0, 3).map(([k, v]) => `${k} (${sayi(v, 2)})`).join(", ");
+  $("#edaGrafikler").innerHTML =
+    grafik("devir_hizi_boxplot.png", "Gruplara Göre Stok Devir Hızı", "Noel & Sezonluk ürünler yılın çoğunda az satıldığı için en düşük devir hızına sahiptir.") +
+    grafik("korelasyon.png", "Korelasyon Isı Haritası", `Stok ihtiyacıyla en güçlü ilişkili özellikler: ${kor}.`) +
+    grafik("mevsimsellik.png", "Mevsimsellik", "Sonbaharda (Eylül–Kasım) tüm gruplarda belirgin talep artışı vardır.") +
+    grafik("aylik_talep.png", "Aylık Toplam Satış") +
+    grafik("dagilim.png", "Talep ve Stok İhtiyacı Dağılımı", "Talep sağa çarpık dağılır: çoğu hafta düşük, az sayıda hafta çok yüksek satış.") +
+    grafik("tuketim_vs_ihtiyac.png", "Geçmiş Tüketim Hızı vs Stok İhtiyacı") +
+    grafik("tedarik_vs_ihtiyac.png", "Tedarik Süresine Göre Stok İhtiyacı", "Tedarik süresi uzadıkça karşılanması gereken dönem ve stok ihtiyacı artar.") +
+    grafik("abc_pareto.png", "ABC Analizi", `A: ${OZET.eda.abc_dagilimi.A}, B: ${OZET.eda.abc_dagilimi.B}, C: ${OZET.eda.abc_dagilimi.C} ürün. Cironun %80'ini ürünlerin küçük bir kısmı oluşturur.`);
+
+  // Modeller
+  $("#modelBilgi").innerHTML = `<h3>Kurulum</h3><p>Eğitim: <b>${sayi(m.egitim_satiri)}</b> satır · Test: <b>${sayi(m.test_satiri)}</b> satır (test dönemi ${m.test_baslangic} sonrası, zamana göre ayrılmış).
+    Modeller ürünün <b>haftalık talep hızını</b> öğrenir; tahmin ufuk (tedarik + 1 hafta) ile çarpılarak stok ihtiyacına çevrilir.</p>
+    <p><b>Temel</b> sürüm: varsayılan parametreler. <b>İyileştirilmiş</b> sürüm: GridSearchCV ile hiperparametre ayarı, aykırı özellik kırpma (%0.5–%99.5)
+    ve iş kuralı (tahmin edilen hız, ürünün bilinen en yüksek ortalamasının 3 katını aşamaz). Hedefte log dönüşümü de denendi; ortalama yerine medyana yakın
+    tahmin ürettiği için hatayı artırdı ve kullanılmadı. <b>Model seçimi</b> test verisine bakılmadan, CV RMSE ortalamasına göre yapıldı: <b>${m.secilen_model}</b>.</p>`;
+  tablo($("#metrikTablo"), ["Model", "Sürüm", "RMSE", "MAE", "R²", "WAPE", "CV RMSE", "CV R² (ort ± std)", "Parametreler"],
+    m.sonuclar.map(s => ({vurgu: `${s.model} (${s.asama})` === m.secilen_model, h: [s.model, s.asama, sayi(s.RMSE, 1), sayi(s.MAE, 1), sayi(s.R2, 3), "%" + sayi(s.WAPE, 1),
+      s.CV_RMSE_ort ? sayi(s.CV_RMSE_ort, 1) : "–", s.CV_R2_ort != null ? `${sayi(s.CV_R2_ort, 3)} ± ${sayi(s.CV_R2_std, 3)}` : "–",
+      s.parametreler ? Object.entries(s.parametreler).map(([k, v]) => `${k}=${v}`).join(", ") || "varsayılan" : "–"]})), [2, 3, 4, 5, 6, 7]);
+  const modeller = m.sonuclar.filter(s => s.asama !== "Referans"), adlar = [...new Set(modeller.map(s => s.model))];
+  const veri = asama => adlar.map(a => modeller.find(s => s.model === a && s.asama === asama));
+  new Chart($("#rmseGrafik"), {type: "bar", data: {labels: adlar, datasets: [
+    {label: "Temel", data: veri("Temel").map(s => s.RMSE), backgroundColor: "#a8dadc"},
+    {label: "İyileştirilmiş", data: veri("İyileştirilmiş").map(s => s.RMSE), backgroundColor: "#1d3557"},
+    {label: "Basit kural (8h ort. × ufuk)", type: "line", data: adlar.map(() => m.sonuclar[0].RMSE), borderColor: "#e63946", borderDash: [6, 4], pointRadius: 0}]},
+    options: {plugins: {legend: {position: "bottom"}}, scales: {y: {title: {display: true, text: "RMSE (adet)"}}}}});
+  new Chart($("#cvGrafik"), {type: "bar", data: {labels: adlar, datasets: [
+    {label: "Temel", data: veri("Temel").map(s => Math.max(s.CV_R2_ort, -0.5)), backgroundColor: "#a8dadc"},
+    {label: "İyileştirilmiş", data: veri("İyileştirilmiş").map(s => s.CV_R2_ort), backgroundColor: "#2a9d8f"}]},
+    options: {plugins: {legend: {position: "bottom"}, tooltip: {callbacks: {label: c => {const s = veri(c.dataset.label)[c.dataIndex]; return `${c.dataset.label}: ${sayi(s.CV_R2_ort, 3)} ± ${sayi(s.CV_R2_std, 3)}`;}}}},
+      scales: {y: {min: -0.5, max: 1, title: {display: true, text: "CV R² (−0.5 altı kesildi)"}}}}});
+  $("#modelGrafikler").innerHTML =
+    grafik("cv_katlar.png", "Cross-Validation: Katlara Göre R²", "3. kat (Aralık 2010 – Ocak 2011) Noel sonrası ani talep düşüşünü içerdiği için tüm modellerde en zor dönemdir. Temel polinomsal model bazı katlarda aşırı uç tahminler üretip çok düşük R² alır; kırpma ve düzenlileştirme bunu düzeltir.") +
+    grafik("gercek_vs_tahmin.png", "Seçilen Model: Gerçek vs Tahmin") +
+    grafik("zaman_tahmin.png", "Test Dönemi Boyunca Toplam Stok İhtiyacı") +
+    grafik("knn_k_egrisi.png", "KNN: k Değerinin Etkisi", "Küçük k aşırı öğrenmeye (gürültüye duyarlılık), çok büyük k ise aşırı düzleşmeye yol açar.") +
+    grafik("model_karsilastirma.png", "Temel vs İyileştirilmiş (RMSE, MAE, R²)");
+  tablo($("#grupHata"), ["Ürün grubu", "RMSE", "MAE", "R²", "WAPE"], m.grup_hatalari.map(g => [g.urun_grubu, sayi(g.RMSE, 1), sayi(g.MAE, 1), sayi(g.R2, 3), "%" + sayi(g.WAPE, 1)]), [1, 2, 3, 4]);
+
+  // Tahmin formu
+  $("#grup").innerHTML = OZET.gruplar.map(g => `<option>${g}</option>`).join("");
+  $("#tarih").value = new Date().toISOString().slice(0, 10);
+  urunAra("");
+  const ornek = await (await fetch("/api/tahmin", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({urun_grubu: "Mutfak & Sofra", mevcut_stok: 300, haftalik_satis_hizi: 120, tedarik_suresi_hafta: 3, servis_seviyesi: "0.95"})})).json();
+  $("#ornekYanit").textContent = JSON.stringify(ornek, null, 2);
+}
+
+async function urunAra(q) {
+  const l = await (await fetch("/api/urunler?q=" + encodeURIComponent(q))).json();
+  $("#urunListe").innerHTML = l.map(u => `<div data-k="${u.StockCode}"><b>${u.StockCode}</b> · ${u.aciklama} <span class="not">(${u.urun_grubu}, ${u.abc_sinifi})</span></div>`).join("") || "<div>Sonuç yok</div>";
+  document.querySelectorAll("#urunListe div[data-k]").forEach(d => d.onclick = () => urunSec(d.dataset.k));
+}
+let araZaman; $("#urunAra").oninput = e => {clearTimeout(araZaman); araZaman = setTimeout(() => urunAra(e.target.value), 250);};
+
+async function urunSec(kod) {
+  const u = await (await fetch("/api/urun/" + encodeURIComponent(kod))).json();
+  seciliKod = kod;
+  $("#seciliUrun").innerHTML = `Seçili: <b>${u.kod} · ${u.aciklama}</b><br>${u.grup} · ABC: ${u.abc} · Fiyat: £${u.birim_fiyat} · Stok devir hızı: ${u.stok_devir_hizi}`;
+  $("#stok").value = u.mevcut_stok; $("#yolda").value = u.yoldaki_siparis; $("#hiz").value = u.haftalik_satis_hizi;
+  $("#std").value = u.satis_std; $("#tedarik").value = u.tedarik_suresi_hafta;
+  $("#gecmisKart").style.display = "block";
+  gecmisChart?.destroy();
+  gecmisChart = new Chart($("#gecmisGrafik"), {type: "line", data: {labels: u.gecmis.hafta, datasets: [{label: "Haftalık satış", data: u.gecmis.talep,
+    borderColor: "#2a9d8f", backgroundColor: "rgba(42,157,143,.15)", fill: true, tension: .3, pointRadius: 2}]}, options: {plugins: {legend: {display: false}}}});
+}
+
+function modSec(m) {
+  mod = m; $("#modUrun").classList.toggle("aktif", m === "urun"); $("#modManuel").classList.toggle("aktif", m === "manuel");
+  $("#urunAlan").style.display = m === "urun" ? "" : "none"; $("#manuelAlan").style.display = m === "manuel" ? "" : "none";
+  if (m === "manuel") $("#gecmisKart").style.display = "none";
+}
+$("#modUrun").onclick = () => modSec("urun"); $("#modManuel").onclick = () => modSec("manuel");
+
+$("#hesapla").onclick = async () => {
+  const n = id => $(id).value === "" ? null : Number($(id).value);
+  const govde = {mevcut_stok: n("#stok") ?? 0, yoldaki_siparis: n("#yolda") ?? 0, haftalik_satis_hizi: n("#hiz"), satis_std: n("#std"),
+    tedarik_suresi_hafta: n("#tedarik"), servis_seviyesi: $("#servis").value, tarih: $("#tarih").value || null};
+  if (mod === "urun") { if (!seciliKod) return alert("Lütfen listeden bir ürün seçin."); govde.urun_kodu = seciliKod; }
+  else govde.urun_grubu = $("#grup").value;
+  const yanit = await fetch("/api/tahmin", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(govde)});
+  const r = await yanit.json();
+  if (!yanit.ok) { $("#sonuc").innerHTML = `<h3>Hata</h3><p>${typeof r.detail === "string" ? r.detail : r.detail.map(d => d.loc.at(-1) + ": " + d.msg).join("<br>")}</p>`; return; }
+  const maks = Math.max(r.hedef_stok, r.eldeki_ve_yoldaki) * 1.1, yuzde = x => Math.min(100, x / maks * 100);
+  $("#sonuc").innerHTML = `<h3>Sonuç <span class="rozet ${r.durum.split(" ")[0]}">${r.durum}</span></h3>
+    <div class="not">Önerilen sipariş miktarı</div><div class="sonuc-buyuk">${sayi(r.siparis_miktari)} adet</div>
+    <div class="not">${r.tahmini_siparis_tutari != null ? "Tahmini tutar: £" + sayi(r.tahmini_siparis_tutari, 2) : ""}</div>
+    <p>${r.aciklama}</p>
+    <div class="not">Eldeki + yoldaki stok: ${sayi(r.eldeki_ve_yoldaki)}</div><div class="cubuk"><div style="width:${yuzde(r.eldeki_ve_yoldaki)}%;background:#457b9d"></div></div>
+    <div class="not">Hedef stok (ihtiyaç + güvenlik): ${sayi(r.hedef_stok)}</div><div class="cubuk"><div style="width:${yuzde(r.stok_ihtiyaci)}%;background:#2a9d8f;float:left"></div><div style="width:${yuzde(r.guvenlik_stogu)}%;background:#e9c46a;float:left"></div></div>
+    <table style="margin-top:12px">
+      <tr><td>Tahmini haftalık talep</td><td class="s">${sayi(r.tahmini_haftalik_talep, 1)}</td></tr>
+      <tr><td>Planlama ufku (tedarik + 1 hafta)</td><td class="s">${r.ufuk_hafta} hafta</td></tr>
+      <tr><td>Stok ihtiyacı (model tahmini)</td><td class="s">${sayi(r.stok_ihtiyaci, 1)}</td></tr>
+      <tr><td>Güvenlik stoğu (z·σ·√ufuk)</td><td class="s">${sayi(r.guvenlik_stogu, 1)}</td></tr>
+      <tr><td>Mevcut stok yetme süresi</td><td class="s">${r.stok_yetme_suresi_gun != null ? sayi(r.stok_yetme_suresi_gun, 1) + " gün" : "–"}</td></tr>
+      <tr><td>Kullanılan model</td><td class="s">${r.model}</td></tr>
+    </table>`;
+};
+
+$("#listeYukle").onclick = async () => {
+  $("#listeYukle").textContent = "Hesaplanıyor...";
+  const r = await (await fetch(`/api/siparis-listesi?limit=100&servis_seviyesi=${$("#listeServis").value}`)).json();
+  $("#listeYukle").textContent = "Listeyi Oluştur";
+  $("#listeOzet").innerHTML = kpi(sayi(r.ozet["ACİL SİPARİŞ"] || 0), "acil sipariş") + kpi(sayi(r.ozet["SİPARİŞ VER"] || 0), "sipariş verilmeli") +
+    kpi(sayi(r.ozet["STOK YETERLİ"] || 0), "stok yeterli") + kpi("£" + sayi(r.toplam_tutar), "toplam sipariş tutarı");
+  tablo($("#listeTablo"), ["Kod", "Ürün", "Grup", "ABC", "Eldeki+yoldaki", "Hedef stok", "Sipariş", "Tutar (£)", "Durum"],
+    r.liste.map(s => [s.kod, s.aciklama, s.grup, s.abc, sayi(s.mevcut_stok), sayi(s.hedef_stok), `<b>${sayi(s.siparis_miktari)}</b>`, sayi(s.tutar, 2),
+      `<span class="rozet ${s.durum.split(" ")[0]}">${s.durum}</span>`]), [4, 5, 6, 7]);
+};
+
+yukle();
+</script>
+</body>
+</html>
