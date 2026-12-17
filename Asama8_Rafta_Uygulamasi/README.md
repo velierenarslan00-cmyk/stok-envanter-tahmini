@@ -18,6 +18,7 @@ Arayüz Aşama 6'daki API tarafından `/` adresinde sunulur. İlk demo `/v1` adr
 | Hakkında | Uygulamanın amacı, nasıl çalıştığı, formüller, veri, varsayımlar ve sınırlar |
 
 ## Özellikler
+- Animasyonlu açılış introsu: logo çizilir, "Rafta" harf harf belirir, altında "Arslanlar gibi tahmin ederiz" sloganı (tarayıcı oturumu başına bir kez, tıklayınca ya da "Geç" ile atlanır)
 - Koyu ve açık tema (tercih tarayıcıda hatırlanır)
 - Üst çubukta her sayfadan ürün arama (klavye ile gezinme destekli)
 - Servis seviyesi seçimi (%90 / %95 / %99): tüm sayfalar seçilen seviyeye göre yeniden hesaplanır

@@ -693,7 +693,33 @@ async function hakkindaSayfa() {
     </div>`;
 }
 
+/* ================================================================== açılış introsu */
+function introOynat() {
+  const intro = $("#intro");
+  if (!intro) return;
+  const kapat = () => { intro.remove(); document.documentElement.classList.add("intro-yok"); };
+  if (document.documentElement.classList.contains("intro-yok")) { kapat(); return; }
+  sessionStorage.setItem("rafta.intro", "1");
+  const azHareket = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!azHareket) {  // aşağıdan yükselen küçük kutular
+    $("#introParcacik").innerHTML = Array.from({length: 18}, () => {
+      const b = 6 + Math.random() * 14;
+      return `<span style="left:${Math.random() * 100}%;width:${b}px;height:${b}px;animation-duration:${3.5 + Math.random() * 3}s;animation-delay:${Math.random() * 1.5}s"></span>`;
+    }).join("");
+  }
+  let bitti = false;
+  const bitir = () => {
+    if (bitti) return; bitti = true;
+    intro.classList.add("bitti");
+    setTimeout(kapat, 850);
+  };
+  setTimeout(bitir, azHareket ? 1200 : 3600);
+  intro.addEventListener("click", bitir);
+  document.addEventListener("keydown", bitir, {once: true});
+}
+
 /* ================================================================== başlangıç */
+introOynat();
 function servisAyarla(v) {
   D.servis = v; localStorage.setItem("rafta.servis", v);
   $$("#servisSec button").forEach(b => b.classList.toggle("aktif", b.dataset.v === v));

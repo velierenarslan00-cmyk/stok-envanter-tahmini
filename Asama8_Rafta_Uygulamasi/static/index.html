@@ -5,11 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rafta · Akıllı stok ve sipariş planlama</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5a524'/%3E%3Cpath d='M7 11h18M7 21h18M10 11v-3h5v3M17 21v-4h5v4M10 21v-6h4v6' stroke='%231a1205' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script>document.documentElement.dataset.tema = localStorage.getItem("rafta.tema") || "koyu";</script>
+<script>
+document.documentElement.dataset.tema = localStorage.getItem("rafta.tema") || "koyu";
+// Açılış introsu tarayıcı oturumu başına bir kez oynatılır
+if (sessionStorage.getItem("rafta.intro")) document.documentElement.classList.add("intro-yok");
+</script>
 <link rel="stylesheet" href="/static/style.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-isik"></div>
+  <div class="intro-raflar"><i></i><i></i><i></i></div>
+  <div class="intro-parcaciklar" id="introParcacik"></div>
+  <div class="intro-ic">
+    <div class="intro-logo">
+      <svg viewBox="0 0 24 24"><path class="raf r1" d="M3 8h18"/><path class="raf r2" d="M3 18h18"/>
+        <path class="kutu k1" d="M6 8V5h5v3"/><path class="kutu k2" d="M6 18v-6h4v6"/><path class="kutu k3" d="M13 18v-4h5v4"/></svg>
+    </div>
+    <h1 class="intro-ad"><span style="--i:0">R</span><span style="--i:1">a</span><span style="--i:2">f</span><span style="--i:3">t</span><span style="--i:4">a</span></h1>
+    <div class="intro-cizgi"></div>
+    <p class="intro-slogan">Arslanlar gibi tahmin ederiz</p>
+  </div>
+  <button class="intro-gec" id="introGec">Geç</button>
+</div>
 <div class="uygulama">
   <aside class="yan" id="yan">
     <div class="logo">
@@ -55,6 +74,6 @@
   </div>
 </div>
 <div class="bildirim" id="bildirim"></div>
-<script src="/static/app.js"></script>
+<script defer src="/static/app.js"></script>
 </body>
 </html>

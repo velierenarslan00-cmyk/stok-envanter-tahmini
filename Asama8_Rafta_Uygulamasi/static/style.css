@@ -243,3 +243,71 @@ tr.vurgulu td { background: var(--vurgu-zemin); }
   .ust, .icerik, .alt { padding-left: 16px; padding-right: 16px; }
   .arama { width: 100%; }
 }
+
+/* ------------------------------------------------ açılış introsu */
+html.intro-yok .intro { display: none; }
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 45%, #1a1408 0%, #0b1118 55%, #06090d 100%); color: #f3f6f9; }
+.intro.bitti { animation: intro-cik .8s cubic-bezier(.7, 0, .3, 1) forwards; pointer-events: none; }
+.intro.bitti .intro-ic { animation: intro-ic-cik .8s cubic-bezier(.7, 0, .3, 1) forwards; }
+@keyframes intro-cik { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-ic-cik { to { transform: translateY(-24px) scale(.96); filter: blur(6px); } }
+
+.intro-isik { position: absolute; width: 720px; height: 720px; border-radius: 50%; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(.3);
+  background: radial-gradient(circle, rgba(245, 165, 36, .32), rgba(245, 165, 36, 0) 62%); opacity: 0;
+  animation: intro-isik 1.6s .1s ease-out forwards, intro-nefes 3s 1.7s ease-in-out infinite; }
+@keyframes intro-isik { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes intro-nefes { 50% { transform: translate(-50%, -50%) scale(1.08); opacity: .8; } }
+
+/* arka planda kayan raf çizgileri */
+.intro-raflar, .intro-parcaciklar { position: absolute; inset: 0; pointer-events: none; }
+html:not(.intro-yok) body { overflow: hidden; }
+.intro-raflar i { position: absolute; left: 0; right: 0; height: 1px; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(245, 165, 36, .35), transparent); animation: intro-raf 2.4s ease-out forwards; }
+.intro-raflar i:nth-child(1) { top: 22%; animation-delay: .2s; }
+.intro-raflar i:nth-child(2) { top: 50%; animation-delay: .35s; }
+.intro-raflar i:nth-child(3) { top: 78%; animation-delay: .5s; }
+@keyframes intro-raf { 0% { opacity: 0; transform: translateX(-60%) scaleX(.4); } 40% { opacity: 1; } 100% { opacity: .25; transform: none; } }
+
+/* yükselen küçük kutular */
+.intro-parcaciklar span { position: absolute; bottom: -20px; border-radius: 3px; border: 1.5px solid rgba(245, 165, 36, .55);
+  opacity: 0; animation: intro-parcacik linear forwards; }
+@keyframes intro-parcacik { 10% { opacity: .9; } 100% { opacity: 0; transform: translateY(-105vh) rotate(220deg); } }
+
+.intro-ic { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.intro-logo { width: 104px; height: 104px; border-radius: 30px; display: grid; place-items: center; color: #1a1205;
+  background: linear-gradient(140deg, #ffd27a, #f5a524 55%, #e08a00);
+  box-shadow: 0 18px 50px rgba(245, 165, 36, .35), inset 0 1px 0 rgba(255, 255, 255, .45);
+  opacity: 0; transform: scale(.3) rotate(-16deg); animation: intro-logo .9s .15s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+@keyframes intro-logo { to { opacity: 1; transform: none; } }
+.intro-logo svg { width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.intro-logo path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: intro-ciz .5s ease-out forwards; }
+.intro-logo .r1 { animation-delay: .55s; } .intro-logo .r2 { animation-delay: .65s; }
+.intro-logo .k1 { animation-delay: .8s; } .intro-logo .k2 { animation-delay: .9s; } .intro-logo .k3 { animation-delay: 1s; }
+@keyframes intro-ciz { to { stroke-dashoffset: 0; } }
+
+.intro-ad { margin: 26px 0 0; font-size: clamp(56px, 9vw, 92px); font-weight: 800; letter-spacing: -3px; line-height: 1; display: flex; }
+.intro-ad span { display: inline-block; opacity: 0; transform: translateY(46px) rotateX(70deg); filter: blur(10px);
+  background: linear-gradient(100deg, #ffffff 35%, #ffd27a 50%, #ffffff 65%); background-size: 300% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: intro-harf .7s calc(1.05s + var(--i) * .08s) cubic-bezier(.2, .8, .2, 1) forwards,
+             intro-parilti 1.2s calc(2s + var(--i) * .05s) ease-in-out forwards; }
+@keyframes intro-harf { to { opacity: 1; transform: none; filter: none; } }
+@keyframes intro-parilti { to { background-position: 0 0; } }
+
+.intro-cizgi { height: 3px; width: 0; margin-top: 18px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #f5a524, transparent); animation: intro-cizgi .9s 1.55s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes intro-cizgi { to { width: 180px; } }
+
+.intro-slogan { margin: 16px 0 0; font-size: clamp(13px, 1.6vw, 17px); font-weight: 500; color: #c9d4de; text-transform: uppercase;
+  letter-spacing: .7em; opacity: 0; animation: intro-slogan 1.1s 1.75s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes intro-slogan { to { opacity: 1; letter-spacing: .24em; } }
+
+.intro-gec { position: absolute; right: 28px; bottom: 26px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+  color: #c9d4de; border-radius: 20px; padding: 7px 16px; font-size: 12.5px; cursor: pointer; opacity: 0; animation: intro-belir .5s 1s forwards; }
+.intro-gec:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+@keyframes intro-belir { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro *, .intro *::before { animation-duration: .01s !important; animation-delay: 0s !important; }
+}
