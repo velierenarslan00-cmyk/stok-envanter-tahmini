@@ -93,12 +93,13 @@ def calistir():
     grup_hata = (test.assign(tahmin=tahmin).groupby("urun_grubu")
                  .apply(lambda d: pd.Series(metrikler(d["stok_ihtiyaci"], d["tahmin"])), include_groups=False)
                  .round(3).reset_index())
-    grafikler(pd.DataFrame(sonuclar), cv_detay, test, tahmin, secilen, adaylar, Xe, ye, katlar)
+    grafik_verisi = grafikler(pd.DataFrame(sonuclar), cv_detay, test, tahmin, secilen, adaylar, Xe, ye, katlar)
 
     joblib.dump({"model": model, "model_adi": secilen, "ozellikler": OZELLIKLER, "metrikler": kayit}, MODEL_DOSYA)
     rapor = {"egitim_satiri": len(Xe), "test_satiri": len(Xt), "test_baslangic": f"{test.hafta.min():%Y-%m-%d}",
              "cv_kat": CV_KAT, "cv_kat_donemleri": kat_donemleri, "secilen_model": secilen, "sonuclar": sonuclar,
-             "cv_r2_katlar": cv_detay, "grup_hatalari": grup_hata.to_dict(orient="records"), "ozellikler": OZELLIKLER}
+             "cv_r2_katlar": cv_detay, "grup_hatalari": grup_hata.to_dict(orient="records"), "ozellikler": OZELLIKLER,
+             "grafik_verisi": grafik_verisi}  # web arayüzündeki etkileşimli grafikler için
     METRIK_JSON.write_text(json.dumps(rapor, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
@@ -156,6 +157,20 @@ def grafikler(df, cv_detay, test, tahmin, secilen, adaylar, Xe, ye, katlar):
     plt.plot(k_list, rmse, "o-", color="#2a9d8f")
     plt.title("KNN: Komşu Sayısına (k) Göre CV RMSE"); plt.xlabel("k"); plt.ylabel("CV RMSE")
     kaydet("knn_k_egrisi.png")
+
+    # Web arayüzü için ham grafik verileri
+    ornek = test.assign(tahmin=tahmin).sample(min(800, len(test)), random_state=42)
+    hata = (test["stok_ihtiyaci"] - tahmin).clip(*np.percentile(test["stok_ihtiyaci"] - tahmin, [1, 99]))
+    sayi, kenar = np.histogram(hata, bins=40)
+    zaman = {"hafta": [f"{d:%Y-%m-%d}" for d in zt.index], "gercek": zt.round(0).tolist()}
+    for ad, (_, t, _) in adaylar.items():
+        if "İyileştirilmiş" in ad:
+            zaman[ad] = test.assign(t=t).groupby("hafta")["t"].sum().round(0).tolist()
+    return {"knn_k": {"k": k_list, "cv_rmse": [round(float(x), 1) for x in rmse]},
+            "zaman": zaman,
+            "dagilim": {"gercek": ornek["stok_ihtiyaci"].round(0).tolist(), "tahmin": ornek["tahmin"].round(0).tolist()},
+            "hata_histogram": {"orta": [round(float((kenar[i] + kenar[i + 1]) / 2), 1) for i in range(len(sayi))],
+                               "sayi": sayi.tolist()}}
 
 
 if __name__ == "__main__":

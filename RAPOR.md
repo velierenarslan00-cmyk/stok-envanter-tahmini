@@ -1,4 +1,4 @@
-﻿# Stok ve Envanter İhtiyacı Tahmini: Proje Raporu
+# Stok ve Envanter İhtiyacı Tahmini: Proje Raporu
 
 **Hazırlayan:** Veli Eren Arslan, 363425028
 **Ders:** Veri Bilimi ve Uygulamalı Makine Öğrenmesi
@@ -186,17 +186,20 @@ haftalarından önceki tüm veriyle eğitildi ve aradaki 5 hafta boşluk bırak�
 - **Grup bazında hata:** En iyi tahmin Çanta & Saklama (R² 0.76) ve Mutfak & Sofra (0.69) gruplarında, en zayıf tahmin düzensiz satılan
   Kırtasiye (0.34) ve Diğer (0.38) gruplarında elde edildi.
 
-## 7. API ve Web Demo ([Asama6_API](Asama6_API/), [Asama7_Web_Demo](Asama7_Web_Demo/))
+## 7. API ve Web Uygulaması ([Asama6_API](Asama6_API/), [Asama7_Web_Demo](Asama7_Web_Demo/), [Asama8_Rafta_Uygulamasi](Asama8_Rafta_Uygulamasi/))
 
 **FastAPI** ile geliştirilen servis şu uç noktaları sunar:
 
 | Uç nokta | Açıklama |
 |---|---|
-| `POST /api/tahmin` | Mevcut stok ve satış hızına göre sipariş miktarı, güvenlik stoğu, stok yetme süresi ve durum |
-| `GET /api/siparis-listesi` | 600 ürün için önceliklendirilmiş sipariş listesi (acil / sipariş ver / yeterli) |
+| `POST /api/tahmin` | Mevcut stok ve satış hızına göre sipariş miktarı, güvenlik stoğu, stok yetme süresi, durum ve tahmini etkileyen faktörler |
+| `GET /api/panel` | Özet göstergeler, haftalık satış trendi, kategori × durum dağılımı, öncelikli ürünler |
+| `GET /api/siparis-plani` | 600 ürünün tamamı için sipariş planı (acil / sipariş ver / yeterli) |
 | `GET /api/urunler?q=` | Ürün arama |
-| `GET /api/urun/{kod}` | Ürünün güncel durumu ve 52 haftalık satış geçmişi |
-| `GET /api/ozet` | Temizlik, EDA ve model sonuçları |
+| `GET /api/urun/{kod}` | Ürün kartı: güncel durum, son 52 haftalık satış, sipariş önerisi |
+| `GET /api/kategoriler` | Kategori istatistikleri, aylık mevsimsellik, ciro, ABC/Pareto |
+| `GET /api/model` | Model değerlendirme sonuçları ve grafik verileri |
+| `GET /api/saglik` | Servis durumu |
 | `GET /docs` | Swagger dokümantasyonu |
 
 İki kullanım modu vardır:
@@ -214,7 +217,23 @@ POST /api/tahmin
    "hedef_stok": 921.7, "siparis_miktari": 622, "stok_yetme_suresi_gun": 15.6, "durum": "ACİL SİPARİŞ", ...}
 ```
 
-Web arayüzünün sekmeleri: Genel Bakış · Veri Hazırlama · İstatistik & EDA · Modeller & Değerlendirme · Tahmin Demo · Sipariş Listesi · API.
+### 7.1 Rafta uygulaması
+Aşama 7'deki ilk demo arayüzü (`/v1`), Aşama 8'de **Rafta** adlı, gerçek bir ürün gibi kullanılabilecek bir stok ve sipariş planlama
+uygulamasına dönüştürüldü. Uygulamanın sayfaları:
+
+| Sayfa | İçerik |
+|---|---|
+| Genel Bakış | Acil sipariş sayısı, önerilen sipariş tutarı, stok devir hızı, satış trendi, stok durumu dağılımı, öncelikli ürünler |
+| Sipariş Planı | 600 ürün için filtrelenebilir ve sıralanabilir sipariş tablosu, CSV dışa aktarma |
+| Ürün Kartı | Son 52 haftalık satış, tahmin ve belirsizlik aralığı, sipariş önerisi ve öneriyi açıklayan faktörler |
+| Sipariş Hesapla | Katalogdan ya da elle girilen bilgilerle sipariş hesabı ve hesabın adım adım dökümü |
+| Kategori Analizi | Stok devir hızı (ortalama, std), aylık mevsimsellik, ciro payı, ABC/Pareto, korelasyon |
+| Tahmin Modeli | Model karşılaştırması, zaman serisi CV, gerçek ve tahmin, hata dağılımı, KNN k seçimi |
+| Hesaplama Geçmişi | Tarayıcıda saklanan hesaplamalar, CSV dışa aktarma |
+| Hakkında | Çalışma mantığı, formüller, veri, varsayımlar ve sınırlar |
+
+Servis seviyesi (%90 / %95 / %99) üst çubuktan seçilir ve tüm sayfalar buna göre yeniden hesaplanır. 600 ürünün sipariş planı,
+model tahminleri vektörel yapılarak tek seferde yaklaşık 0,2 saniyede hesaplanır.
 
 ## 8. Kısıtlar ve Geliştirme Önerileri
 - Tedarik süresi ve stok seviyeleri veri setinde bulunmadığı için varsayım ve simülasyonla üretildi. Gerçek bir ERP verisiyle bu kısım daha gerçekçi hale gelir.
@@ -226,7 +245,7 @@ Web arayüzünün sekmeleri: Genel Bakış · Veri Hazırlama · İstatistik & E
 ```bash
 pip install -r requirements.txt
 python run_all.py
-python -m uvicorn Asama6_API.main:app --reload    # http://127.0.0.1:8000
+python -m uvicorn Asama6_API.main:app --reload    # Rafta: http://127.0.0.1:8000 · ilk demo: /v1
 ```
 
 ## Kaynak

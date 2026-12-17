@@ -49,3 +49,5 @@
 ```bash
 python Asama5_Degerlendirme/degerlendirme.py
 ```
+
+`metrikler.json` ayrıca web uygulamasındaki etkileşimli grafikler için ham grafik verilerini (`grafik_verisi`) içerir.

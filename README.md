@@ -1,10 +1,12 @@
-# 📦 Stok ve Envanter İhtiyacı Tahmini
+# 📦 Rafta: Stok ve Envanter İhtiyacı Tahmini
 
 **Veli Eren Arslan, 363425028**
 Veri Bilimi ve Uygulamalı Makine Öğrenmesi dersi projesi
 
 **Hedef:** Tedarik süresi, mevsimsellik ve geçmiş tüketim hızına göre her ürünün optimum stok/envanter ihtiyacını tahmin etmek ve
 kaç adet sipariş verilmesi gerektiğini bir API ve web arayüzü üzerinden göstermek.
+
+Proje, **Rafta** adlı bir stok ve sipariş planlama uygulamasına dönüştürülmüştür (Aşama 8).
 
 ## Proje Aşamaları
 Her aşama kendi klasöründedir. Klasörlerde o aşamanın kodu, çıktıları ve ne yapıldığını anlatan bir README bulunur.
@@ -18,7 +20,8 @@ Her aşama kendi klasöründedir. Klasörlerde o aşamanın kodu, çıktıları 
 | [`Asama4_Modelleme/`](Asama4_Modelleme/) | 4. Modelleme | Doğrusal, Polinomsal ve KNN Regresyon |
 | [`Asama5_Degerlendirme/`](Asama5_Degerlendirme/) | 5. Değerlendirme & iyileştirme | RMSE, MAE, R², zaman serisi cross-validation, GridSearch |
 | [`Asama6_API/`](Asama6_API/) | 6. API | Sipariş miktarı döndüren FastAPI servisi |
-| [`Asama7_Web_Demo/`](Asama7_Web_Demo/) | 7. Web demo | Sunum için web arayüzü |
+| [`Asama7_Web_Demo/`](Asama7_Web_Demo/) | 7. Web demo | İlk demo arayüz (`/v1`) |
+| [`Asama8_Rafta_Uygulamasi/`](Asama8_Rafta_Uygulamasi/) | 8. Rafta uygulaması | Panel, sipariş planı, ürün kartı, kategori ve model sayfaları olan web uygulaması |
 
 Ayrıntılı yöntem ve sonuçlar **[RAPOR.md](RAPOR.md)** dosyasındadır.
 
@@ -43,9 +46,10 @@ Model seçimi test verisine bakılmadan, en düşük CV RMSE değerine göre yap
 ```bash
 pip install -r requirements.txt
 python run_all.py                                  # Aşama 1-5 (veri indirme dahil ~1-2 dk)
-python -m uvicorn Asama6_API.main:app --reload     # Aşama 6-7: API + web arayüzü
+python -m uvicorn Asama6_API.main:app --reload     # Aşama 6-8: API + Rafta uygulaması
 ```
-- Web arayüzü: http://127.0.0.1:8000
+- Rafta uygulaması: http://127.0.0.1:8000
+- İlk demo arayüz: http://127.0.0.1:8000/v1
 - API dokümantasyonu: http://127.0.0.1:8000/docs
 
 Eğitilmiş model ve işlenmiş veri depoda bulunduğu için web arayüzü `run_all.py` çalıştırılmadan da açılabilir.

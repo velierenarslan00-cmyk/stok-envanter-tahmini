@@ -17,4 +17,6 @@ Projenin bütün aşamalarını ve canlı tahmini gösteren tek sayfalık web ar
 ```bash
 python -m uvicorn Asama6_API.main:app --reload
 ```
-Tarayıcıda **http://127.0.0.1:8000** adresini açın.
+Tarayıcıda **http://127.0.0.1:8000/v1** adresini açın.
+
+> Bu ilk demo, Aşama 8'de [Rafta uygulamasına](../Asama8_Rafta_Uygulamasi/) dönüştürüldü. Ana adres (`/`) artık Rafta'yı açar.

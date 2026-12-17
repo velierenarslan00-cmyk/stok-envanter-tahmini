@@ -14,12 +14,18 @@ sipariş miktarı  = max(0, hedef stok − eldeki stok − yoldaki sipariş)
 ## Uç noktalar
 | Uç nokta | Açıklama |
 |---|---|
-| `POST /api/tahmin` | Sipariş miktarı, güvenlik stoğu, stok yetme süresi, durum |
-| `GET /api/siparis-listesi` | 600 ürün için önceliklendirilmiş sipariş listesi |
+| `POST /api/tahmin` | Sipariş miktarı, güvenlik stoğu, stok yetme süresi, durum ve tahmini etkileyen faktörler |
+| `GET /api/panel` | Genel bakış göstergeleri, haftalık satış trendi, kategori × durum, öncelikli ürünler |
+| `GET /api/siparis-plani` | 600 ürünün tamamı için sipariş planı (tek seferde, vektörel hesaplanır) |
 | `GET /api/urunler?q=` | Ürün arama |
-| `GET /api/urun/{kod}` | Ürünün güncel durumu ve 52 haftalık satış geçmişi |
-| `GET /api/ozet` | Temizlik, EDA ve model sonuçları |
+| `GET /api/urun/{kod}` | Ürün kartı: güncel durum, son 52 haftalık satış, sipariş önerisi |
+| `GET /api/kategoriler` | Kategori istatistikleri, aylık mevsimsellik, ciro, ABC/Pareto |
+| `GET /api/model` | Model değerlendirme sonuçları ve grafik verileri |
+| `GET /api/saglik` | Servis durumu |
 | `GET /docs` | Swagger dokümantasyonu |
+
+Servis seviyesi alan uç noktalar `?servis_seviyesi=0.90|0.95|0.99` parametresini kabul eder.
+Tüm katalog planı servis seviyesi başına bir kez hesaplanıp önbellekte tutulur (~0,2 sn).
 
 İki kullanım modu vardır:
 - **Ürün kodu ile:** Ürünün gerçek geçmiş özellikleri kullanılır.

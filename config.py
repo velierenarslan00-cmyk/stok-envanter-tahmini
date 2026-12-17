@@ -1,4 +1,4 @@
-﻿"""Projenin ortak ayarları: klasör yapısı, dosya yolları ve sabitler.
+"""Projenin ortak ayarları: klasör yapısı, dosya yolları ve sabitler.
 
 Her aşama kendi klasöründedir. Bu dosya içe aktarıldığında aşama klasörleri Python'un arama yoluna eklenir,
 böylece bir aşama önceki aşamanın kodunu (ör. Aşama 5, Aşama 4'teki modelleri) kullanabilir.
@@ -17,6 +17,7 @@ ASAMA4 = KOK / "Asama4_Modelleme"
 ASAMA5 = KOK / "Asama5_Degerlendirme"
 ASAMA6 = KOK / "Asama6_API"
 ASAMA7 = KOK / "Asama7_Web_Demo"
+ASAMA8 = KOK / "Asama8_Rafta_Uygulamasi"
 for _k in (ASAMA1, ASAMA2, ASAMA3, ASAMA4, ASAMA5):
     if str(_k) not in sys.path:
         sys.path.insert(0, str(_k))

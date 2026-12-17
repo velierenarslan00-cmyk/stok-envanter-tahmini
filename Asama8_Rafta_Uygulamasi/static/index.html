@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="koyu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafta · Akıllı stok ve sipariş planlama</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5a524'/%3E%3Cpath d='M7 11h18M7 21h18M10 11v-3h5v3M17 21v-4h5v4M10 21v-6h4v6' stroke='%231a1205' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>document.documentElement.dataset.tema = localStorage.getItem("rafta.tema") || "koyu";</script>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="uygulama">
+  <aside class="yan" id="yan">
+    <div class="logo">
+      <div class="logo-isaret"><svg class="ik" viewBox="0 0 24 24"><path d="M3 8h18M3 18h18M6 8V5h5v3M13 18v-4h5v4M6 18v-6h4v6"/></svg></div>
+      <div><b>Rafta</b><small>Akıllı stok ve sipariş planlama</small></div>
+    </div>
+    <nav class="menu" id="menu">
+      <div class="menu-baslik">Planlama</div>
+      <a href="#panel" data-sayfa="panel"><svg class="ik" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Genel Bakış</a>
+      <a href="#plan" data-sayfa="plan"><svg class="ik" viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg>Sipariş Planı<span class="sayac" id="acilSayac" hidden></span></a>
+      <a href="#urun" data-sayfa="urun"><svg class="ik" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Ürün Kartı</a>
+      <a href="#hesapla" data-sayfa="hesapla"><svg class="ik" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/></svg>Sipariş Hesapla</a>
+      <div class="menu-baslik">Analiz</div>
+      <a href="#kategoriler" data-sayfa="kategoriler"><svg class="ik" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>Kategori Analizi</a>
+      <a href="#model" data-sayfa="model"><svg class="ik" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Tahmin Modeli</a>
+      <a href="#gecmis" data-sayfa="gecmis"><svg class="ik" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Hesaplama Geçmişi</a>
+      <a href="#hakkinda" data-sayfa="hakkinda"><svg class="ik" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Hakkında</a>
+    </nav>
+    <div class="yan-alt">
+      <a href="/docs" target="_blank"><svg class="ik" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>API Dokümantasyonu</a>
+      <button id="temaDugme"><svg class="ik" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Açık temaya geç</span></button>
+      <div class="sistem"><i id="sistemNokta"></i><div><span id="sistemYazi">Bağlanıyor…</span><small id="sistemAlt"></small></div></div>
+    </div>
+  </aside>
+
+  <div class="ana">
+    <header class="ust">
+      <button class="dugme kucuk mobil-menu" id="mobilMenu"><svg class="ik" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div><h1 id="baslik">Genel Bakış</h1><p id="altBaslik"></p></div>
+      <div class="ust-sag">
+        <div class="etiketli" title="Stoğun bitmeme olasılığı hedefi">Servis seviyesi
+          <div class="segment" id="servisSec"><button data-v="0.90">%90</button><button data-v="0.95">%95</button><button data-v="0.99">%99</button></div>
+        </div>
+        <div class="arama">
+          <svg class="ik" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="genelArama" placeholder="Ürün ara (ad veya kod)…" autocomplete="off">
+          <div class="oneri-kutu" id="genelOneri"></div>
+        </div>
+      </div>
+    </header>
+    <main class="icerik" id="icerik"></main>
+    <footer class="alt"><span><b>Rafta</b> · Akıllı stok ve sipariş planlama · v2.0</span><span id="altBilgi">Veriler satış hareketlerinden öğrenilir; öneriler karar desteği içindir.</span></footer>
+  </div>
+</div>
+<div class="bildirim" id="bildirim"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
