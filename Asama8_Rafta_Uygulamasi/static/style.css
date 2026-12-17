@@ -80,7 +80,7 @@ svg.ik { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-wid
 .arama input { width: 100%; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 10px; padding: 9px 12px 9px 36px; outline: none; }
 .arama input:focus { border-color: var(--vurgu); }
 .arama > svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--metin-3); width: 16px; height: 16px; }
-.oneri-kutu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; box-shadow: var(--golge); max-height: 360px; overflow: auto; z-index: 30; display: none; padding: 6px; }
+.oneri-kutu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; box-shadow: var(--golge); max-height: 420px; overflow: auto; z-index: 30; display: none; padding: 6px; }
 .oneri-kutu.acik { display: block; }
 .oneri-kutu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .oneri-kutu button:hover, .oneri-kutu button.secili { background: var(--yuzey-2); }

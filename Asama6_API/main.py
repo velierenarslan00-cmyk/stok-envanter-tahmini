@@ -40,6 +40,20 @@ DURUM_ETIKET = {"acil": "ACİL SİPARİŞ", "siparis": "SİPARİŞ VER", "yeterl
 Servis = Literal["0.90", "0.95", "0.99"]
 
 
+TR_HARF = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+
+
+def sadelestir(metin) -> str:
+    """Aramada Türkçe büyük/küçük harf ve şapkalı harf farkını yok sayar: 'IŞIK', 'ışık', 'isik' aynı sonucu verir."""
+    s = str(metin).replace("İ", "i").replace("I", "ı").lower().replace("i̇", "i")
+    return s.translate(TR_HARF)
+
+
+# Arama metni: ürün kodu + Türkçe ad + orijinal ad + kategori
+ARAMA_METNI = (URUNLER.index.to_series() + " " + URUNLER["aciklama"] + " " +
+               URUNLER.get("aciklama_orijinal", URUNLER["aciklama"]) + " " + URUNLER["urun_grubu"]).map(sadelestir)
+
+
 def rapor(yol):
     return json.loads(yol.read_text(encoding="utf-8"))
 
@@ -281,14 +295,20 @@ def siparis_plani(servis_seviyesi: Servis = "0.95"):
             "toplam_tutar": round(float(p["tutar"].sum()), 2), "liste": kayitlar(p)}
 
 
-@app.get("/api/urunler", summary="Ürün arama")
-def urunler(q: str = "", limit: int = Query(30, le=600)):
+@app.get("/api/urunler", summary="Ürün arama (ad, kod veya kategori; Türkçe karakter duyarsız)")
+def urunler(q: str = "", limit: int = Query(30, ge=1, le=600)):
     u = URUNLER.reset_index()
-    if q:
-        m = u["StockCode"].str.contains(q, case=False, regex=False) | u["aciklama"].str.contains(q, case=False, regex=False)
-        u = u[m]
-    u = u.sort_values("ciro", ascending=False).head(limit)
-    return u[["StockCode", "aciklama", "urun_grubu", "abc_sinifi"]].to_dict(orient="records")
+    if q.strip():
+        kelimeler = sadelestir(q).split()
+        eslesme = ARAMA_METNI.apply(lambda s: all(k in s for k in kelimeler)).to_numpy()
+        u = u[eslesme]
+        ad = u["aciklama"].map(sadelestir)
+        # Sıralama: adı aranan kelimeyle başlayanlar, sonra adında geçenler, sonra kod/kategori eşleşmeleri
+        oncelik = np.where(ad.str.startswith(kelimeler[0]), 0, np.where(ad.apply(lambda s: all(k in s for k in kelimeler)), 1, 2))
+        u = u.assign(_o=oncelik).sort_values(["_o", "ciro"], ascending=[True, False])
+    else:
+        u = u.sort_values("ciro", ascending=False)
+    return u.head(limit)[["StockCode", "aciklama", "urun_grubu", "abc_sinifi"]].to_dict(orient="records")
 
 
 @app.get("/api/urun/{kod}", summary="Ürün kartı: güncel durum, satış geçmişi ve sipariş önerisi")

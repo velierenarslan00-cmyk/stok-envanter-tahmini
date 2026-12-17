@@ -9,6 +9,7 @@ const sayi = (x, b = 0) => x == null || Number.isNaN(x) ? "–" : Number(x).toLo
 const para = (x, b = 0) => x == null ? "–" : "₺" + sayi(x, b);
 const tarih = s => s ? new Date(s).toLocaleDateString("tr-TR") : "–";
 const yuzde = x => "%" + sayi(x * 100, 0);
+const sade = s => String(s ?? "").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => "cgiosuaiu"["çğıöşüâîû".indexOf(c)]);
 const DURUM = {acil: "Acil sipariş", siparis: "Sipariş ver", yeterli: "Stok yeterli"};
 const rozet = d => `<span class="rozet ${d}">${DURUM[d]}</span>`;
 const abc = s => `<span class="abc ${s}" title="ABC sınıfı ${s}">${s}</span>`;
@@ -108,22 +109,25 @@ const eksenSayi = {ticks: {callback: v => sayi(v)}};
 function aramaKur(girdi, kutu, secince) {
   let zaman, sonuc = [], sec = -1;
   const ciz = () => {
-    kutu.innerHTML = sonuc.length ? sonuc.map((u, i) => `<button data-i="${i}" class="${i === sec ? "secili" : ""}"><b>${esc(u.aciklama)}</b><small>${esc(u.StockCode)} · ${esc(u.urun_grubu)} · ${u.abc_sinifi} sınıfı</small></button>`).join("")
-      : `<div class="not" style="padding:10px">Sonuç bulunamadı</div>`;
+    const ust = girdi.value.trim() ? `<div class="not" style="padding:6px 10px;margin:0">${sonuc.length} ürün bulundu</div>` : `<div class="not" style="padding:6px 10px;margin:0">En çok satan ürünler</div>`;
+    kutu.innerHTML = ust + (sonuc.length ? sonuc.map((u, i) => `<button data-i="${i}" class="${i === sec ? "secili" : ""}"><b>${esc(u.aciklama)}</b><small>${esc(u.StockCode)} · ${esc(u.urun_grubu)} · ${u.abc_sinifi} sınıfı</small></button>`).join("")
+      : `<div class="not" style="padding:10px">Sonuç bulunamadı. Ürün adı, kodu ya da kategori yazabilirsiniz.</div>`);
     kutu.classList.add("acik");
     $$("button", kutu).forEach(b => b.onmousedown = e => { e.preventDefault(); bitir(sonuc[b.dataset.i]); });
   };
   const bitir = u => { kutu.classList.remove("acik"); girdi.value = ""; girdi.blur(); secince(u); };
   girdi.addEventListener("input", () => {
     clearTimeout(zaman);
-    zaman = setTimeout(async () => { sonuc = await api(`/api/urunler?limit=8&q=${encodeURIComponent(girdi.value.trim())}`); sec = -1; ciz(); }, 180);
+    const q = girdi.value.trim();
+    zaman = setTimeout(async () => { sonuc = await api(`/api/urunler?limit=${q ? 600 : 8}&q=${encodeURIComponent(q)}`); if (girdi.value.trim() !== q) return; sec = -1; ciz(); }, 180);
   });
   girdi.addEventListener("focus", () => girdi.dispatchEvent(new Event("input")));
   girdi.addEventListener("blur", () => setTimeout(() => kutu.classList.remove("acik"), 120));
   girdi.addEventListener("keydown", e => {
     if (!kutu.classList.contains("acik")) return;
-    if (e.key === "ArrowDown") { sec = Math.min(sec + 1, sonuc.length - 1); ciz(); e.preventDefault(); }
-    if (e.key === "ArrowUp") { sec = Math.max(sec - 1, 0); ciz(); e.preventDefault(); }
+    const kaydir = () => $(`button[data-i="${sec}"]`, kutu)?.scrollIntoView({block: "nearest"});
+    if (e.key === "ArrowDown") { sec = Math.min(sec + 1, sonuc.length - 1); ciz(); kaydir(); e.preventDefault(); }
+    if (e.key === "ArrowUp") { sec = Math.max(sec - 1, 0); ciz(); kaydir(); e.preventDefault(); }
     if (e.key === "Enter" && sonuc.length) bitir(sonuc[Math.max(sec, 0)]);
     if (e.key === "Escape") kutu.classList.remove("acik");
   });
@@ -141,8 +145,13 @@ const SAYFALAR = {
   hakkinda: {baslik: "Hakkında", alt: "Rafta nasıl çalışır, hangi veriyi kullanır, sınırları nelerdir", ciz: hakkindaSayfa},
 };
 
+let oncekiSayfa = null;
 async function yonlendir() {
   const [ad, param] = (location.hash.slice(1) || "panel").split("/");
+  // Sayfa değişince üstteki arama kutusu ve önceki sayfanın metin filtresi temizlenir
+  $("#genelArama").value = ""; $("#genelOneri").classList.remove("acik");
+  if (oncekiSayfa && oncekiSayfa !== ad) D.plan.q = "";
+  oncekiSayfa = ad;
   const s = SAYFALAR[ad] || SAYFALAR.panel;
   GRAFIKLER.forEach(g => g.destroy()); GRAFIKLER = [];
   $$("#menu a").forEach(a => a.classList.toggle("aktif", a.dataset.sayfa === (SAYFALAR[ad] ? ad : "panel")));
@@ -255,8 +264,8 @@ async function planSayfa() {
     </div>`;
 }
 function planFiltrele(p) {
-  const f = D.plan, q = f.q.toLocaleLowerCase("tr");
-  let l = p.liste.filter(u => (!q || u.aciklama.toLocaleLowerCase("tr").includes(q) || u.kod.toLowerCase().includes(q))
+  const f = D.plan, kelimeler = sade(f.q).split(/\s+/).filter(Boolean);
+  let l = p.liste.filter(u => (!kelimeler.length || kelimeler.every(k => sade(`${u.kod} ${u.aciklama} ${u.grup}`).includes(k)))
     && (!f.durum || (f.durum === "gerekli" ? u.durum !== "yeterli" : u.durum === f.durum)) && (!f.grup || u.grup === f.grup) && (!f.abc || u.abc === f.abc));
   if (f.sira !== "o") l = [...l].sort((a, b) => (a[f.sira] > b[f.sira] ? 1 : a[f.sira] < b[f.sira] ? -1 : 0) * f.yon);
   return l;
