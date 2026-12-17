@@ -62,11 +62,33 @@
       "etkilenen": 1924
     },
     {
+      "adim": "Yerelleştirme",
+      "aciklama": "Tarihler 783 hafta ileri kaydırıldı, ürün adları Türkçeleştirildi, fiyatlar £ × 100 ile TL'ye çevrildi (satış adetleri değişmedi)",
+      "once": 600,
+      "sonra": 600,
+      "etkilenen": 600
+    },
+    {
       "adim": "Yetersiz geçmiş / gelecek",
       "aciklama": "İlk 12 hafta (geçmiş ortalaması yok) ve son haftalar (hedef hesaplanamaz) modelden çıkarıldı",
       "once": 63600,
       "sonra": 55017,
       "etkilenen": 8583
     }
-  ]
+  ],
+  "yerellestirme": {
+    "kaynak": "UCI Online Retail II",
+    "tarih_kaydirma_hafta": 783,
+    "fiyat_carpani": 100,
+    "para_birimi": "TRY",
+    "orijinal_donem": [
+      "2009-11-30",
+      "2011-12-05"
+    ],
+    "uyarlanmis_donem": [
+      "2024-12-02",
+      "2026-12-13"
+    ],
+    "cevrilen_urun_adi": 600
+  }
 }

@@ -62,7 +62,7 @@ class TahminIstegi(BaseModel):
     yoldaki_siparis: float = Field(0, ge=0, description="Verilmiş ama henüz gelmemiş sipariş (adet)")
     satis_std: Optional[float] = Field(None, ge=0, description="Haftalık satışın standart sapması (bilinmiyorsa tahmin edilir)")
     gecen_yil_haftalik: Optional[float] = Field(None, ge=0, description="Geçen yıl aynı dönemin haftalık ortalama satışı")
-    birim_fiyat: Optional[float] = Field(None, gt=0, description="Birim fiyat (£)")
+    birim_fiyat: Optional[float] = Field(None, gt=0, description="Birim fiyat (₺)")
     servis_seviyesi: Servis = Field("0.95", description="Stoksuz kalmama olasılığı hedefi")
     tarih: Optional[date] = Field(None, description="Planlama tarihi (varsayılan: bugün). Mevsimsellik için kullanılır.")
 

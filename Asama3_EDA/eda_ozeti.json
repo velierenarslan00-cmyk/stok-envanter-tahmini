@@ -106,7 +106,7 @@
       "tedarik_suresi_ort": 2.79
     },
     {
-      "urun_grubu": "Noel & Sezonluk",
+      "urun_grubu": "Yılbaşı & Sezonluk",
       "urun_sayisi": 11,
       "devir_hizi_ort": 5.18,
       "devir_hizi_std": 1.36,
@@ -133,7 +133,7 @@
     "trend": 0.096,
     "birim_fiyat": -0.094,
     "hafta_sin": -0.074,
-    "hafta_cos": -0.002
+    "hafta_cos": 0.008
   },
   "abc_dagilimi": {
     "A": 249,

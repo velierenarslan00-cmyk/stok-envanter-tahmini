@@ -16,20 +16,20 @@
 | Model | Sürüm | RMSE | MAE | R² | CV RMSE | CV R² (ort ± std) | Parametreler |
 |---|---|---:|---:|---:|---:|---:|---|
 | Basit kural | Referans | 313.8 | 142.7 | 0.685 | – | – | – |
-| Doğrusal | Temel | 288.0 | 143.5 | 0.735 | 312.3 | 0.506 ± 0.296 | – |
+| Doğrusal | Temel | 288.0 | 143.5 | 0.735 | 312.3 | 0.505 ± 0.296 | – |
 | Doğrusal (Ridge) | İyileştirilmiş | 288.0 | 143.2 | 0.735 | 311.6 | 0.507 ± 0.298 | alpha=100 |
-| Polinomsal | Temel | 303.2 | 151.3 | 0.706 | 1035.0 | −7.738 ± 12.944 | – |
-| Polinomsal | İyileştirilmiş | 309.1 | 141.7 | 0.695 | 318.1 | 0.494 ± 0.267 | alpha=3000 |
-| KNN | Temel | 331.7 | 162.0 | 0.648 | 333.0 | 0.446 ± 0.309 | k=5 |
-| **KNN** | **İyileştirilmiş ✅** | 311.2 | 149.5 | 0.691 | **308.0** | **0.547 ± 0.204** | k=50, distance |
+| Polinomsal | Temel | 303.2 | 151.3 | 0.706 | 1036.4 | −7.777 ± 13.019 | – |
+| Polinomsal | İyileştirilmiş | 308.9 | 141.7 | 0.695 | 317.8 | 0.495 ± 0.263 | alpha=3000 |
+| KNN | Temel | 331.2 | 161.9 | 0.649 | 333.0 | 0.446 ± 0.309 | k=5 |
+| **KNN** | **İyileştirilmiş ✅** | 311.4 | 149.7 | 0.690 | **308.3** | **0.544 ± 0.208** | k=50, distance |
 
 ## Yorum
 - **Seçilen model: İyileştirilmiş KNN.** En düşük CV RMSE'ye ve en kararlı CV R² değerine (en düşük std) sahip.
 - Doğrusal model test döneminde biraz daha iyi sonuç verdi (R² 0.735), ancak seçim doğru yöntem gereği CV'ye göre yapıldı. Fark küçük.
-- **KNN'de iyileştirme:** CV R² 0.446 → 0.547. k=5 gürültüye çok duyarlıydı, k=50 ve mesafe ağırlığı daha iyi genelledi.
+- **KNN'de iyileştirme:** CV R² 0.440 → 0.544. k=5 gürültüye çok duyarlıydı, k=50 ve mesafe ağırlığı daha iyi genelledi.
 - **Polinomsalda iyileştirme:** Temel model bazı katlarda aşırı uç tahminler üretti (CV R² −7.7). Kırpma ve güçlü düzenlileştirme sonrasında 0.49'a çıktı.
-- **CV 3. kat (Aralık 2010 – Ocak 2011):** Tüm modellerde R² sıfıra yakın. Noel sonrası talep aniden düştüğü için geçmiş ortalamalar bu dönemde fazla tahmin üretiyor.
-- En iyi tahmin edilen gruplar Çanta & Saklama (R² 0.76) ve Mutfak & Sofra (0.69). En zayıf gruplar düzensiz satılan Kırtasiye (0.34) ve Diğer (0.38).
+- **CV 3. kat (Aralık 2025 – Ocak 2026):** Tüm modellerde R² sıfıra yakın. Yılbaşı sonrası talep aniden düştüğü için geçmiş ortalamalar bu dönemde fazla tahmin üretiyor.
+- En iyi tahmin edilen gruplar Çanta & Saklama (R² 0.75) ve Mutfak & Sofra (0.69). En zayıf gruplar düzensiz satılan Kırtasiye (0.34) ve Diğer (0.37).
 
 ## Grafikler
 | | |

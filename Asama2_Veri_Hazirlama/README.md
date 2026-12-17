@@ -54,3 +54,14 @@ Sonuç: haftaların en az %60'ında satılan ürünlerden en çok satan **600 ü
 ```bash
 python Asama2_Veri_Hazirlama/hazirlama.py
 ```
+
+## Yerelleştirme (Türkiye pazarına uyarlama)
+Veri, Türkiye pazarına uyarlanmıştır. Bu bir **yerelleştirme** işlemidir; **satış adetleri ve satışların zamanlaması değiştirilmemiştir**:
+
+| Dönüşüm | Yöntem |
+|---|---|
+| Tarihler | Tüm tarihler **783 hafta (~15 yıl)** ileri kaydırıldı: 2009-12 → 2024-12, 2011-12 → 2026-12. Tam hafta kaydırıldığı için haftanın günleri ve yılbaşı sezonu korunur. |
+| Ürün adları | 600 ürünün İngilizce açıklaması Türkçeleştirildi ([urun_adlari_tr.csv](urun_adlari_tr.csv)). İngiltere'ye özgü temalar uyarlandı (Union Jack → bayrak desenli, London → İstanbul, Christmas → Yılbaşı). Ürün grupları orijinal İngilizce adlardan belirlenir. |
+| Fiyatlar | £ fiyatları **× 100** ile TL'ye çevrildi (yaklaşık 57 TL/£ kur × 1,75 fiyat artışı ve perakende marjı) ve 41,90 / 129,90 gibi mağaza fiyatlarına yuvarlandı. Ürünler arasındaki fiyat oranları korunur. |
+
+Dönüşüm ayarları `config.py` dosyasındadır (`TARIH_KAYDIRMA_HAFTA`, `FIYAT_CARPANI`). Ham veri ve Aşama 1 özeti orijinal hâliyle kalır.

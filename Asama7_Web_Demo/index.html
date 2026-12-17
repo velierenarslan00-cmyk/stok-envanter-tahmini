@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--gri);font-size:.8rem;padding:24px}
       <p><b>Hedef değişken:</b> <code>stok_ihtiyacı</code> = önümüzdeki (tedarik süresi + 1 hafta gözden geçirme) dönemdeki toplam talep.<br>
       <b>Sipariş miktarı</b> = tahmini ihtiyaç + güvenlik stoğu − (eldeki + yoldaki stok)</p>
       <p class="not">Veri seti: UCI Machine Learning Repository – <i>Online Retail II</i>. İngiltere merkezli bir hediyelik eşya toptancısının
-      01.12.2009 – 09.12.2011 arasındaki gerçek satış işlemleri.</p>
+      gerçek satış işlemleri (Türkiye pazarına uyarlanmış: 2024–2026, ₺).</p>
     </div>
     <div class="kart">
       <h3>Proje Aşamaları</h3>
@@ -182,7 +182,7 @@ footer{text-align:center;color:var(--gri);font-size:.8rem;padding:24px}
 <section id="liste">
   <h2>Bu Hafta Sipariş Edilmesi Gerekenler</h2>
   <div class="kart"><p class="not">600 ürünün her biri için, stok simülasyonundan gelen güncel stok ve seçilen model kullanılarak sipariş önerisi hesaplanır
-    (veri setinin son haftası: Aralık 2011).</p>
+    (veri setinin son haftası: Aralık 2026).</p>
     <div style="display:flex;gap:12px;align-items:end;max-width:420px"><div style="flex:1"><label>Servis seviyesi</label>
     <select id="listeServis"><option value="0.90">%90</option><option value="0.95" selected>%95</option><option value="0.99">%99</option></select></div>
     <button class="ana" style="width:auto;margin:0" id="listeYukle">Listeyi Oluştur</button></div>
@@ -258,7 +258,7 @@ async function yukle() {
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const kor = Object.entries(OZET.eda.hedefle_korelasyon).slice(0, 3).map(([k, v]) => `${k} (${sayi(v, 2)})`).join(", ");
   $("#edaGrafikler").innerHTML =
-    grafik("devir_hizi_boxplot.png", "Gruplara Göre Stok Devir Hızı", "Noel & Sezonluk ürünler yılın çoğunda az satıldığı için en düşük devir hızına sahiptir.") +
+    grafik("devir_hizi_boxplot.png", "Gruplara Göre Stok Devir Hızı", "Yılbaşı & Sezonluk ürünler yılın çoğunda az satıldığı için en düşük devir hızına sahiptir.") +
     grafik("korelasyon.png", "Korelasyon Isı Haritası", `Stok ihtiyacıyla en güçlü ilişkili özellikler: ${kor}.`) +
     grafik("mevsimsellik.png", "Mevsimsellik", "Sonbaharda (Eylül–Kasım) tüm gruplarda belirgin talep artışı vardır.") +
     grafik("aylik_talep.png", "Aylık Toplam Satış") +
@@ -290,7 +290,7 @@ async function yukle() {
     options: {plugins: {legend: {position: "bottom"}, tooltip: {callbacks: {label: c => {const s = veri(c.dataset.label)[c.dataIndex]; return `${c.dataset.label}: ${sayi(s.CV_R2_ort, 3)} ± ${sayi(s.CV_R2_std, 3)}`;}}}},
       scales: {y: {min: -0.5, max: 1, title: {display: true, text: "CV R² (−0.5 altı kesildi)"}}}}});
   $("#modelGrafikler").innerHTML =
-    grafik("cv_katlar.png", "Cross-Validation: Katlara Göre R²", "3. kat (Aralık 2010 – Ocak 2011) Noel sonrası ani talep düşüşünü içerdiği için tüm modellerde en zor dönemdir. Temel polinomsal model bazı katlarda aşırı uç tahminler üretip çok düşük R² alır; kırpma ve düzenlileştirme bunu düzeltir.") +
+    grafik("cv_katlar.png", "Cross-Validation: Katlara Göre R²", "3. kat (Aralık 2025 – Ocak 2026) Yılbaşı sonrası ani talep düşüşünü içerdiği için tüm modellerde en zor dönemdir. Temel polinomsal model bazı katlarda aşırı uç tahminler üretip çok düşük R² alır; kırpma ve düzenlileştirme bunu düzeltir.") +
     grafik("gercek_vs_tahmin.png", "Seçilen Model: Gerçek vs Tahmin") +
     grafik("zaman_tahmin.png", "Test Dönemi Boyunca Toplam Stok İhtiyacı") +
     grafik("knn_k_egrisi.png", "KNN: k Değerinin Etkisi", "Küçük k aşırı öğrenmeye (gürültüye duyarlılık), çok büyük k ise aşırı düzleşmeye yol açar.") +
@@ -316,7 +316,7 @@ let araZaman; $("#urunAra").oninput = e => {clearTimeout(araZaman); araZaman = s
 async function urunSec(kod) {
   const u = await (await fetch("/api/urun/" + encodeURIComponent(kod))).json();
   seciliKod = kod;
-  $("#seciliUrun").innerHTML = `Seçili: <b>${u.kod} · ${u.aciklama}</b><br>${u.grup} · ABC: ${u.abc} · Fiyat: £${u.birim_fiyat} · Stok devir hızı: ${u.stok_devir_hizi}`;
+  $("#seciliUrun").innerHTML = `Seçili: <b>${u.kod} · ${u.aciklama}</b><br>${u.grup} · ABC: ${u.abc} · Fiyat: ₺${u.birim_fiyat} · Stok devir hızı: ${u.stok_devir_hizi}`;
   $("#stok").value = u.mevcut_stok; $("#yolda").value = u.yoldaki_siparis; $("#hiz").value = u.haftalik_satis_hizi;
   $("#std").value = u.satis_std; $("#tedarik").value = u.tedarik_suresi_hafta;
   $("#gecmisKart").style.display = "block";
@@ -344,7 +344,7 @@ $("#hesapla").onclick = async () => {
   const maks = Math.max(r.hedef_stok, r.eldeki_ve_yoldaki) * 1.1, yuzde = x => Math.min(100, x / maks * 100);
   $("#sonuc").innerHTML = `<h3>Sonuç <span class="rozet ${r.durum.split(" ")[0]}">${r.durum}</span></h3>
     <div class="not">Önerilen sipariş miktarı</div><div class="sonuc-buyuk">${sayi(r.siparis_miktari)} adet</div>
-    <div class="not">${r.tahmini_siparis_tutari != null ? "Tahmini tutar: £" + sayi(r.tahmini_siparis_tutari, 2) : ""}</div>
+    <div class="not">${r.tahmini_siparis_tutari != null ? "Tahmini tutar: ₺" + sayi(r.tahmini_siparis_tutari, 2) : ""}</div>
     <p>${r.aciklama}</p>
     <div class="not">Eldeki + yoldaki stok: ${sayi(r.eldeki_ve_yoldaki)}</div><div class="cubuk"><div style="width:${yuzde(r.eldeki_ve_yoldaki)}%;background:#457b9d"></div></div>
     <div class="not">Hedef stok (ihtiyaç + güvenlik): ${sayi(r.hedef_stok)}</div><div class="cubuk"><div style="width:${yuzde(r.stok_ihtiyaci)}%;background:#2a9d8f;float:left"></div><div style="width:${yuzde(r.guvenlik_stogu)}%;background:#e9c46a;float:left"></div></div>
@@ -363,8 +363,8 @@ $("#listeYukle").onclick = async () => {
   const r = await (await fetch(`/api/siparis-listesi?limit=100&servis_seviyesi=${$("#listeServis").value}`)).json();
   $("#listeYukle").textContent = "Listeyi Oluştur";
   $("#listeOzet").innerHTML = kpi(sayi(r.ozet["ACİL SİPARİŞ"] || 0), "acil sipariş") + kpi(sayi(r.ozet["SİPARİŞ VER"] || 0), "sipariş verilmeli") +
-    kpi(sayi(r.ozet["STOK YETERLİ"] || 0), "stok yeterli") + kpi("£" + sayi(r.toplam_tutar), "toplam sipariş tutarı");
-  tablo($("#listeTablo"), ["Kod", "Ürün", "Grup", "ABC", "Eldeki+yoldaki", "Hedef stok", "Sipariş", "Tutar (£)", "Durum"],
+    kpi(sayi(r.ozet["STOK YETERLİ"] || 0), "stok yeterli") + kpi("₺" + sayi(r.toplam_tutar), "toplam sipariş tutarı");
+  tablo($("#listeTablo"), ["Kod", "Ürün", "Grup", "ABC", "Eldeki+yoldaki", "Hedef stok", "Sipariş", "Tutar (₺)", "Durum"],
     r.liste.map(s => [s.kod, s.aciklama, s.grup, s.abc, sayi(s.mevcut_stok), sayi(s.hedef_stok), `<b>${sayi(s.siparis_miktari)}</b>`, sayi(s.tutar, 2),
       `<span class="rozet ${s.durum.split(" ")[0]}">${s.durum}</span>`]), [4, 5, 6, 7]);
 };

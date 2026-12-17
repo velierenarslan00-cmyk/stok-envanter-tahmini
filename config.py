@@ -54,7 +54,7 @@ RASTGELE = 42
 # Veri setinde tedarik süresi bulunmadığı için ürün grubuna göre varsayılan
 # tedarik süreleri (hafta). Ürün bazında ±1 hafta sapma eklenir (bkz. Aşama 2).
 TEDARIK_SURESI_HAFTA = {
-    "Noel & Sezonluk": 4,
+    "Yılbaşı & Sezonluk": 4,
     "Mutfak & Sofra": 3,
     "Çanta & Saklama": 3,
     "Aydınlatma & Mum": 2,
@@ -65,3 +65,9 @@ TEDARIK_SURESI_HAFTA = {
 }
 GOZDEN_GECIRME_HAFTA = 1  # Sipariş verme periyodu (her hafta stok kontrol edilir)
 SERVIS_SEVIYESI_Z = 1.65  # %95 servis seviyesi
+
+# Yerelleştirme (Aşama 2): UCI Online Retail II verisi Türkiye pazarına uyarlanır.
+# Satış adetleri değişmez; yalnızca tarihler, ürün adları ve fiyatlar dönüştürülür.
+TARIH_KAYDIRMA_HAFTA = 783   # 783 hafta (~15 yıl): 2009-12 → 2024-12; haftanın günleri ve mevsimler korunur
+FIYAT_CARPANI = 100          # £ → ₺: ~57 TL/£ kur × ~1,75 (2011-2026 fiyat artışı ve perakende marjı), yaklaşık
+URUN_ADLARI_CSV = ASAMA2 / "urun_adlari_tr.csv"

@@ -1,10 +1,11 @@
-﻿"""Aşama 2: Veri hazırlama.  Çalıştırma: python Asama2_Veri_Hazirlama/hazirlama.py
+"""Aşama 2: Veri hazırlama.  Çalıştırma: python Asama2_Veri_Hazirlama/hazirlama.py
 
 1) Hatalı / eksik stok hareketlerinin temizlenmesi
 2) İşlem verisinin ürün-hafta bazında talebe dönüştürülmesi (satış olmayan haftalar = 0)
 3) Ürün gruplarının açıklamalardan çıkarılması, tedarik süresi atanması
 4) Geçmiş dönem tüketim ortalaması özellikleri + hedef değişken (stok ihtiyacı)
 5) Stok simülasyonu ile ürün bazında stok devir hızı
+6) Yerelleştirme: tarihler 783 hafta ileri kaydırılır, ürün adları Türkçeleştirilir, fiyatlar TL'ye çevrilir
 """
 import json
 import zlib
@@ -16,9 +17,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import (GOZDEN_GECIRME_HAFTA, HAFTALIK_PKL, ISLENMIS, TEMIZLIK_JSON,  # noqa: E402
-                    OZELLIK_PKL, SON_DURUM_PKL, SERVIS_SEVIYESI_Z,
-                    TEDARIK_SURESI_HAFTA, URUN_PKL)
+from config import (FIYAT_CARPANI, GOZDEN_GECIRME_HAFTA, HAFTALIK_PKL, ISLENMIS,  # noqa: E402
+                    OZELLIK_PKL, SON_DURUM_PKL, SERVIS_SEVIYESI_Z, TARIH_KAYDIRMA_HAFTA,
+                    TEDARIK_SURESI_HAFTA, TEMIZLIK_JSON, URUN_ADLARI_CSV, URUN_PKL)
 from veri_yukle import oku  # Aşama 1  # noqa: E402
 
 MIN_HAFTA_ORANI = 0.6   # Haftaların en az %60'ında satılan ürünler modele alınır
@@ -27,7 +28,7 @@ GECMIS_PENCERE = 12     # Özellikler için gereken en az geçmiş (hafta)
 
 # Sıra önemli: ilk eşleşen grup atanır
 GRUP_ANAHTARLARI = [
-    ("Noel & Sezonluk", ["CHRISTMAS", "XMAS", "ADVENT", "SNOWFLAKE", "REINDEER", "SANTA", "EASTER", "BAUBLE", "SLEIGH"]),
+    ("Yılbaşı & Sezonluk", ["CHRISTMAS", "XMAS", "ADVENT", "SNOWFLAKE", "REINDEER", "SANTA", "EASTER", "BAUBLE", "SLEIGH"]),
     ("Aydınlatma & Mum", ["CANDLE", "T-LIGHT", "TLIGHT", "LIGHT", "LANTERN", "NIGHT LIGHT", "INCENSE"]),
     ("Mutfak & Sofra", ["MUG", "CUP", "PLATE", "BOWL", "TEA", "CAKE", "KITCHEN", "LUNCH", "JAR", "BOTTLE",
                          "CUTLERY", "SPOON", "NAPKIN", "BAKING", "JUG", "TRAY", "COASTER", "RECIPE",
@@ -136,6 +137,35 @@ def haftalik_talep(df: pd.DataFrame, log: list):
     return h, urunler
 
 
+def tl_fiyat(gbp: float) -> float:
+    """£ fiyatı TL'ye çevirip mağaza fiyatına yuvarlar (ör. 41,90 / 129,90 / 1.249,90)."""
+    p = gbp * FIYAT_CARPANI
+    adim = 1 if p < 100 else 10 if p < 1000 else 50
+    return round(np.ceil(p / adim) * adim - 0.10, 2)
+
+
+def yerellestir(h: pd.DataFrame, urunler: pd.DataFrame, log: list):
+    """Veriyi Türkiye pazarına uyarlar. Satış adetleri değişmez; model sonuçları bu adımdan etkilenmez."""
+    once = (h["hafta"].min(), h["hafta"].max())
+    h = h.assign(hafta=h["hafta"] + pd.Timedelta(weeks=TARIH_KAYDIRMA_HAFTA))
+    adlar = pd.read_csv(URUN_ADLARI_CSV, sep=";", dtype=str).set_index("kod")["ad"]
+    urunler = urunler.assign(
+        aciklama_orijinal=urunler["aciklama"],
+        aciklama=urunler["StockCode"].map(adlar).fillna(urunler["aciklama"].str.title()),
+        birim_fiyat_gbp=urunler["birim_fiyat"],
+        birim_fiyat=urunler["birim_fiyat"].map(tl_fiyat))
+    log.append({"adim": "Yerelleştirme", "aciklama":
+                f"Tarihler {TARIH_KAYDIRMA_HAFTA} hafta ileri kaydırıldı, ürün adları Türkçeleştirildi, "
+                f"fiyatlar £ × {FIYAT_CARPANI} ile TL'ye çevrildi (satış adetleri değişmedi)",
+                "once": int(len(urunler)), "sonra": int(len(urunler)), "etkilenen": int(len(urunler))})
+    bilgi = {"kaynak": "UCI Online Retail II", "tarih_kaydirma_hafta": TARIH_KAYDIRMA_HAFTA,
+             "fiyat_carpani": FIYAT_CARPANI, "para_birimi": "TRY",
+             "orijinal_donem": [f"{once[0]:%Y-%m-%d}", f"{once[1]:%Y-%m-%d}"],
+             "uyarlanmis_donem": [f"{h['hafta'].min():%Y-%m-%d}", f"{h['hafta'].max() + pd.Timedelta(days=6):%Y-%m-%d}"],
+             "cevrilen_urun_adi": int(urunler["StockCode"].isin(adlar.index).sum())}
+    return h, urunler, bilgi
+
+
 def ozellik_uret(h: pd.DataFrame, urunler: pd.DataFrame) -> pd.DataFrame:
     h = h.merge(urunler[["StockCode", "urun_grubu", "tedarik_suresi_hafta", "birim_fiyat"]], on="StockCode")
     h = h.sort_values(["StockCode", "hafta"]).reset_index(drop=True)
@@ -213,6 +243,7 @@ def calistir():
     ham = oku()
     temiz, log = temizle(ham)
     haftalik, urunler = haftalik_talep(temiz, log)
+    haftalik, urunler, yerel = yerellestir(haftalik, urunler, log)
     veri = ozellik_uret(haftalik, urunler)
     urunler = stok_simulasyonu(veri, urunler)
 
@@ -230,7 +261,7 @@ def calistir():
     urunler.to_pickle(URUN_PKL)
     ozet = {"ham_satir": int(len(ham)), "temiz_satir": int(len(temiz)), "urun_sayisi": int(len(urunler)),
             "hafta_sayisi": int(haftalik["hafta"].nunique()), "model_satiri": int(len(model_verisi)),
-            "adimlar": log}
+            "adimlar": log, "yerellestirme": yerel}
     TEMIZLIK_JSON.write_text(json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")
     for a in log:
         print(f"- {a['adim']}: {a['etkilenen']:,} satır/kayıt etkilendi")

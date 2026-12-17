@@ -3,7 +3,7 @@
 Doğrusal Regresyon, Polinomsal Regresyon ve KNN Regresyon ile stok ihtiyacı tahmini.
 
 ## Kurulum
-- **Zamana göre bölme:** Son %20 hafta test verisi olarak ayrıldı (18.07.2011 – 21.11.2011, 10.617 satır).
+- **Zamana göre bölme:** Son %20 hafta test verisi olarak ayrıldı (20.07.2026 – 23.11.2026, 10.617 satır).
   Eğitim hedefleri test dönemine taşmasın diye aradaki 5 hafta atıldı (eğitim: 40.800 satır).
   Rastgele bölme, geleceğin bilgisini geçmişe sızdıracağı için kullanılmadı.
 - **Hız modeli:** Modeller doğrudan stok ihtiyacını değil, **haftalık talep hızını** (ihtiyaç / ufuk) öğrenir.
@@ -24,7 +24,7 @@ Doğrusal Regresyon, Polinomsal Regresyon ve KNN Regresyon ile stok ihtiyacı ta
 | Basit kural | 313.8 | 142.7 | 0.685 | %43.3 |
 | Doğrusal Regresyon | 288.0 | 143.5 | 0.735 | %43.5 |
 | Polinomsal Regresyon | 303.2 | 151.3 | 0.706 | %45.9 |
-| KNN Regresyon | 331.7 | 162.0 | 0.648 | %49.1 |
+| KNN Regresyon | 331.2 | 161.9 | 0.649 | %49.1 |
 
 ![](temel_modeller.png)
 

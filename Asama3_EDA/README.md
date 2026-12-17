@@ -10,7 +10,7 @@
 | Diğer | 59 | 11.48 | 3.47 | 11.51 | 35.5 | 52.5 |
 | Mutfak & Sofra | 147 | 11.37 | 3.95 | 10.77 | 36.5 | 104.0 |
 | Oyuncak & Çocuk | 24 | 10.23 | 4.78 | 8.81 | 42.8 | 73.2 |
-| Noel & Sezonluk | 11 | 5.18 | 1.36 | 5.01 | 75.8 | 96.0 |
+| Yılbaşı & Sezonluk | 11 | 5.18 | 1.36 | 5.01 | 75.8 | 96.0 |
 
 Tablonun tamamı (min, max, karşılama oranı vb.) `stok_devir_hizi_istatistikleri.csv` dosyasındadır.
 
@@ -18,7 +18,7 @@ Tablonun tamamı (min, max, karşılama oranı vb.) `stok_devir_hizi_istatistikl
 hedef stok simülasyonundan hesaplanmıştır.
 
 ## Bulgular
-- **Noel & Sezonluk** ürünler yılın çoğunda az satıldığı için en yavaş dönen gruptur (5.2, ~76 gün stokta kalma).
+- **Yılbaşı & Sezonluk** ürünler yılın çoğunda az satıldığı için en yavaş dönen gruptur (5.2, ~76 gün stokta kalma).
 - **Kırtasiye & Hediye Paketi** en hızlı dönen gruptur (14.8).
 - **Mevsimsellik:** Eylül–Kasım arasında tüm gruplarda talep artar, Aralık sonu ve Ocak'ta sert bir düşüş yaşanır.
 - **Korelasyon:** Stok ihtiyacıyla en güçlü ilişkili özellikler son 8 hafta ortalaması (0.75), son 4 hafta ortalaması (0.75),

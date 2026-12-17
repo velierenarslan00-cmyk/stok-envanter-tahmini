@@ -31,3 +31,7 @@
 Excel dosyası büyük olduğu için depoya eklenmedi. `python Asama1_Veri_Yukleme/veri_yukle.py` komutu dosyayı bu klasöre otomatik indirir.
 
 **Atıf:** Chen, D. (2019). *Online Retail II* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D
+
+## Projede uyarlama
+Ham veri orijinal hâliyle kullanılır. Aşama 2'de veri Türkiye pazarına uyarlanır: tarihler 783 hafta (~15 yıl) ileri kaydırılır,
+ürün adları Türkçeleştirilir, fiyatlar TL'ye çevrilir. Satış adetleri değişmez. Ayrıntılar: [RAPOR.md §2.1](../RAPOR.md).

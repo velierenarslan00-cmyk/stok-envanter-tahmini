@@ -8,12 +8,15 @@ kaç adet sipariş verilmesi gerektiğini bir API ve web arayüzü üzerinden g�
 
 Proje, **Rafta** adlı bir stok ve sipariş planlama uygulamasına dönüştürülmüştür (Aşama 8).
 
+> **Veri hakkında:** UCI Online Retail II verisi Türkiye pazarına uyarlanmıştır. Tarihler 15 yıl ileri kaydırılmış (2024–2026),
+> ürün adları Türkçeleştirilmiş ve fiyatlar TL'ye çevrilmiştir. Satış adetleri değiştirilmemiştir. Ayrıntılar: [RAPOR.md §2.1](RAPOR.md).
+
 ## Proje Aşamaları
 Her aşama kendi klasöründedir. Klasörlerde o aşamanın kodu, çıktıları ve ne yapıldığını anlatan bir README bulunur.
 
 | Klasör | Aşama | İçerik |
 |---|---|---|
-| [`veri_seti/`](veri_seti/) | Veri seti | UCI Online Retail II: 1.067.371 gerçek satış işlemi (2009–2011) |
+| [`veri_seti/`](veri_seti/) | Veri seti | UCI Online Retail II: 1.067.371 gerçek satış işlemi (2009–2011, uygulamada 2024–2026 olarak uyarlandı) |
 | [`Asama1_Veri_Yukleme/`](Asama1_Veri_Yukleme/) | 1. Veri yükleme | İndirme, okuma, ham veri kalite özeti |
 | [`Asama2_Veri_Hazirlama/`](Asama2_Veri_Hazirlama/) | 2. Veri hazırlama | Hatalı/eksik stok hareketlerinin temizlenmesi, geçmiş tüketim ortalaması özellikleri |
 | [`Asama3_EDA/`](Asama3_EDA/) | 3. İstatistik & EDA | Ürün gruplarına göre stok devir hızı, korelasyon ve dağılım grafikleri |
@@ -25,17 +28,17 @@ Her aşama kendi klasöründedir. Klasörlerde o aşamanın kodu, çıktıları 
 
 Ayrıntılı yöntem ve sonuçlar **[RAPOR.md](RAPOR.md)** dosyasındadır.
 
-## Sonuç Özeti (test dönemi: Temmuz–Kasım 2011)
+## Sonuç Özeti (test dönemi: Temmuz–Kasım 2026)
 
 | Model | Sürüm | RMSE | MAE | R² | CV R² (ort ± std) |
 |---|---|---:|---:|---:|---:|
 | Basit kural (8 hf ort. × ufuk) | Referans | 313.8 | 142.7 | 0.685 | – |
-| Doğrusal Regresyon | Temel | 288.0 | 143.5 | 0.735 | 0.506 ± 0.296 |
+| Doğrusal Regresyon | Temel | 288.0 | 143.5 | 0.735 | 0.505 ± 0.296 |
 | Doğrusal Regresyon (Ridge) | İyileştirilmiş | 288.0 | 143.2 | 0.735 | 0.507 ± 0.298 |
-| Polinomsal Regresyon | Temel | 303.2 | 151.3 | 0.706 | −7.738 ± 12.944 |
-| Polinomsal Regresyon | İyileştirilmiş | 309.1 | 141.7 | 0.695 | 0.494 ± 0.267 |
-| KNN Regresyon | Temel | 331.7 | 162.0 | 0.648 | 0.446 ± 0.309 |
-| **KNN Regresyon** | **İyileştirilmiş (seçilen)** | 311.2 | 149.5 | 0.691 | **0.547 ± 0.204** |
+| Polinomsal Regresyon | Temel | 303.2 | 151.3 | 0.706 | −7.777 ± 13.019 |
+| Polinomsal Regresyon | İyileştirilmiş | 308.9 | 141.7 | 0.695 | 0.495 ± 0.263 |
+| KNN Regresyon | Temel | 331.2 | 161.9 | 0.649 | 0.446 ± 0.309 |
+| **KNN Regresyon** | **İyileştirilmiş (seçilen)** | 311.4 | 149.7 | 0.690 | **0.544 ± 0.208** |
 
 Model seçimi test verisine bakılmadan, en düşük CV RMSE değerine göre yapılmıştır.
 

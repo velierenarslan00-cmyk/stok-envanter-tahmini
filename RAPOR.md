@@ -43,10 +43,21 @@ tüm satış işlemlerini içerir.
 | Sütunlar | Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country |
 
 **Veri setinde olmayan ve projede üretilen bilgiler:**
-- **Ürün grubu:** Ürün açıklamalarındaki anahtar kelimelerden 8 grup çıkarıldı (Mutfak & Sofra, Çanta & Saklama, Noel & Sezonluk vb.).
+- **Ürün grubu:** Ürün açıklamalarındaki anahtar kelimelerden 8 grup çıkarıldı (Mutfak & Sofra, Çanta & Saklama, Yılbaşı & Sezonluk vb.).
 - **Tedarik süresi:** Veri setinde bulunmadığı için grup bazında makul bir varsayım yapıldı (1–4 hafta). Ürün koduna göre sabit ±1 hafta
   sapma eklendi, böylece aynı gruptaki ürünler de farklı tedarik sürelerine sahip oldu.
 - **Stok seviyesi:** Stok devir hızını hesaplamak için stok simülasyonu yapıldı (bkz. 4.2).
+
+### 2.1 Türkiye pazarına uyarlama
+Veri, Türkiye pazarına uyarlanmıştır. Bu bir **yerelleştirme** işlemidir; **satış adetleri ve satışların zamanlaması değiştirilmemiştir**:
+
+| Dönüşüm | Yöntem |
+|---|---|
+| Tarihler | Tüm tarihler **783 hafta (~15 yıl)** ileri kaydırıldı: 2009-12 → 2024-12, 2011-12 → 2026-12. Tam hafta kaydırıldığı için haftanın günleri ve yılbaşı sezonu korunur. |
+| Ürün adları | 600 ürünün İngilizce açıklaması Türkçeleştirildi ([urun_adlari_tr.csv](Asama2_Veri_Hazirlama/urun_adlari_tr.csv)). İngiltere'ye özgü temalar uyarlandı (Union Jack → bayrak desenli, London → İstanbul, Christmas → Yılbaşı). Ürün grupları orijinal İngilizce adlardan belirlenir. |
+| Fiyatlar | £ fiyatları **× 100** ile TL'ye çevrildi (yaklaşık 57 TL/£ kur × 1,75 fiyat artışı ve perakende marjı) ve 41,90 / 129,90 gibi mağaza fiyatlarına yuvarlandı. Ürünler arasındaki fiyat oranları korunur. |
+
+Dönüşüm ayarları `config.py` dosyasındadır (`TARIH_KAYDIRMA_HAFTA`, `FIYAT_CARPANI`). Ham veri ve Aşama 1 özeti orijinal hâliyle kalır.
 
 ## 3. Veri Hazırlama ([Asama2_Veri_Hazirlama](Asama2_Veri_Hazirlama/))
 
@@ -62,6 +73,7 @@ tüm satış işlemlerini içerir.
 | Eksik ürün açıklaması | 4.382 eksik açıklamanın tamamı fiyatı 0 olan hatalı satırlardaydı ve önceki adımda temizlendi | – |
 | Eksik haftalık hareketler | Satış kaydı olmayan ürün-hafta kombinasyonları 0 talep olarak tamamlandı | 8.227 |
 | Aykırı talep değerleri | Ürün bazında Q3 + 3·IQR üstündeki haftalık talepler sınıra kırpıldı | 1.924 |
+| Yerelleştirme | Tarihler 783 hafta kaydırıldı, ürün adları Türkçeleştirildi, fiyatlar TL'ye çevrildi (bkz. 2.1) | 600 ürün |
 | Yetersiz geçmiş / gelecek | İlk 12 hafta (geçmiş ortalaması yok) ve son haftalar (hedef hesaplanamaz) | 8.583 |
 
 Temizlik sonrasında **1.003.214** işlem satırı kaldı. Bu satırlar **haftalık ürün talebine** dönüştürüldü. Haftaların en az %60'ında
@@ -98,7 +110,7 @@ Bütün özellikler yalnızca **t haftası ve öncesindeki** veriden hesaplanmı
 | Diğer | 59 | 11.48 | 3.47 | 11.51 | 35.5 | 52.5 |
 | Mutfak & Sofra | 147 | 11.37 | 3.95 | 10.77 | 36.5 | 104.0 |
 | Oyuncak & Çocuk | 24 | 10.23 | 4.78 | 8.81 | 42.8 | 73.2 |
-| Noel & Sezonluk | 11 | 5.18 | 1.36 | 5.01 | 75.8 | 96.0 |
+| Yılbaşı & Sezonluk | 11 | 5.18 | 1.36 | 5.01 | 75.8 | 96.0 |
 
 ### 4.2 Stok devir hızı nasıl hesaplandı?
 Veri setinde stok seviyesi bulunmadığı için 600 ürünün her biri için **haftalık gözden geçirmeli hedef stok (order-up-to) politikası**
@@ -107,7 +119,7 @@ edildi ve sipariş tedarik süresi sonunda stoğa eklendi.
 **Stok devir hızı = yıllık satış / ortalama stok** formülüyle hesaplandı. Simülasyonda talebin ortalama %92–96'sı karşılandı.
 
 ### 4.3 Bulgular
-- **Noel & Sezonluk** ürünler yılın büyük bölümünde az satıldığı için en düşük devir hızına (5.2) ve en uzun stokta kalma süresine (~76 gün) sahip.
+- **Yılbaşı & Sezonluk** ürünler yılın büyük bölümünde az satıldığı için en düşük devir hızına (5.2) ve en uzun stokta kalma süresine (~76 gün) sahip.
 - **Kırtasiye & Hediye Paketi** ürünleri en hızlı dönen gruptur (14.8). Tedarik süresi de kısa olduğu için düşük stokla yönetilebilir.
 - **Mevsimsellik** belirgindir: Eylül–Kasım aylarında tüm gruplarda talep artar, Aralık sonu ve Ocak'ta sert bir düşüş yaşanır.
 - **Korelasyon:** Stok ihtiyacıyla en güçlü ilişkili özellikler son 8 hafta ortalaması (0.75), son 4 hafta ortalaması (0.75),
@@ -120,7 +132,7 @@ Grafikler [Asama3_EDA/grafikler](Asama3_EDA/grafikler/) klasöründe ve web aray
 ## 5. Modelleme ([Asama4_Modelleme](Asama4_Modelleme/))
 
 ### 5.1 Kurulum
-- **Zamana göre bölme:** Son %20 hafta test verisi olarak ayrıldı (18.07.2011 – 21.11.2011, 10.617 satır). Eğitim verisinin hedefleri test
+- **Zamana göre bölme:** Son %20 hafta test verisi olarak ayrıldı (20.07.2026 – 23.11.2026, 10.617 satır). Eğitim verisinin hedefleri test
   dönemine taşmasın diye aradaki 5 hafta boşluk olarak bırakıldı (eğitim: 40.800 satır). Veriyi rastgele bölmek geleceğin bilgisini
   geçmişe sızdıracağından tercih edilmedi.
 - **Hız modeli:** Modeller doğrudan stok ihtiyacını değil, **haftalık ortalama talep hızını** (ihtiyaç / ufuk) öğrenir. Tahmin ufukla
@@ -162,29 +174,29 @@ haftalarından önceki tüm veriyle eğitildi ve aradaki 5 hafta boşluk bırak�
 | Model | Sürüm | RMSE | MAE | R² | WAPE | CV RMSE | CV R² (ort ± std) | Parametreler |
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | Basit kural | Referans | 313.8 | 142.7 | 0.685 | %43.3 | – | – | – |
-| Doğrusal Regresyon | Temel | 288.0 | 143.5 | 0.735 | %43.5 | 312.3 | 0.506 ± 0.296 | – |
+| Doğrusal Regresyon | Temel | 288.0 | 143.5 | 0.735 | %43.5 | 312.3 | 0.505 ± 0.296 | – |
 | Doğrusal (Ridge) | İyileştirilmiş | 288.0 | 143.2 | 0.735 | %43.4 | 311.6 | 0.507 ± 0.298 | alpha=100 |
-| Polinomsal | Temel | 303.2 | 151.3 | 0.706 | %45.9 | 1035.0 | −7.738 ± 12.944 | – |
-| Polinomsal | İyileştirilmiş | 309.1 | 141.7 | 0.695 | %43.0 | 318.1 | 0.494 ± 0.267 | alpha=3000 |
-| KNN | Temel | 331.7 | 162.0 | 0.648 | %49.1 | 333.0 | 0.446 ± 0.309 | k=5 |
-| **KNN** | **İyileştirilmiş** | 311.2 | 149.5 | 0.691 | %45.3 | **308.0** | **0.547 ± 0.204** | k=50, distance |
+| Polinomsal | Temel | 303.2 | 151.3 | 0.706 | %45.9 | 1036.4 | −7.777 ± 13.019 | – |
+| Polinomsal | İyileştirilmiş | 308.9 | 141.7 | 0.695 | %43.0 | 317.8 | 0.495 ± 0.263 | alpha=3000 |
+| KNN | Temel | 331.2 | 161.9 | 0.649 | %49.1 | 333.0 | 0.446 ± 0.309 | k=5 |
+| **KNN** | **İyileştirilmiş** | 311.4 | 149.7 | 0.690 | %45.4 | **308.3** | **0.544 ± 0.208** | k=50, distance |
 
 ### 6.5 Yorum
-- **Model seçimi:** Test verisi model seçiminde kullanılmadı, seçim **CV RMSE** değerine göre yapıldı. En düşük CV RMSE (308.0) ve
+- **Model seçimi:** Test verisi model seçiminde kullanılmadı, seçim **CV RMSE** değerine göre yapıldı. En düşük CV RMSE (308.3) ve
   en kararlı CV R² (en düşük standart sapma) **İyileştirilmiş KNN Regresyon** modeline ait olduğu için bu model seçildi.
 - **Test sonucu:** Doğrusal regresyon test döneminde biraz daha iyi sonuç verdi (R² 0.735). Test dönemi (Temmuz–Kasım) güçlü bir sezon
   artışı içerdiğinden doğrusal model bu dönemde avantaj sağladı. Farkın küçük olması iki modelin de kullanılabilir olduğunu gösteriyor.
   Doğru metodoloji gereği seçim CV'ye göre yapıldı.
 - **İyileştirmenin etkisi:**
-  - KNN: CV R² 0.446 → 0.547, test RMSE 331.7 → 311.2. k=5 gürültüye çok duyarlıydı, k=50 ve mesafe ağırlığı daha genelleyici oldu.
+  - KNN: CV R² 0.440 → 0.544, test RMSE 331.2 → 311.4. k=5 gürültüye çok duyarlıydı, k=50 ve mesafe ağırlığı daha genelleyici oldu.
   - Polinomsal: Temel model bazı katlarda aşırı uç tahminler üretti (CV R² −7.7). Kırpma ve güçlü düzenlileştirme sonrasında CV R²
     0.49'a çıktı. Bu, polinom modellerin dışdeğerlemede ne kadar kararsız olabileceğini gösteriyor.
   - Doğrusal: Model zaten basit olduğu için düzenlileştirme kayda değer fark yaratmadı.
 - **Basit kurala göre kazanç:** En iyi modeller RMSE'yi basit kurala göre %1–8 oranında düşürüyor.
-- **CV 3. kat (Aralık 2010 – Ocak 2011):** Tüm modellerde R² sıfıra yakın çıktı. Noel sonrası talep aniden düştüğü için geçmiş
+- **CV 3. kat (Aralık 2025 – Ocak 2026):** Tüm modellerde R² sıfıra yakın çıktı. Yılbaşı sonrası talep aniden düştüğü için geçmiş
   ortalamaya dayanan tüm yöntemler bu dönemde fazla tahmin yapıyor. Bu, stok planlamasında sezon sonu dönemlerin özel ilgi gerektirdiğini gösteriyor.
-- **Grup bazında hata:** En iyi tahmin Çanta & Saklama (R² 0.76) ve Mutfak & Sofra (0.69) gruplarında, en zayıf tahmin düzensiz satılan
-  Kırtasiye (0.34) ve Diğer (0.38) gruplarında elde edildi.
+- **Grup bazında hata:** En iyi tahmin Çanta & Saklama (R² 0.75) ve Mutfak & Sofra (0.69) gruplarında, en zayıf tahmin düzensiz satılan
+  Kırtasiye (0.34) ve Diğer (0.37) gruplarında elde edildi.
 
 ## 7. API ve Web Uygulaması ([Asama6_API](Asama6_API/), [Asama7_Web_Demo](Asama7_Web_Demo/), [Asama8_Rafta_Uygulamasi](Asama8_Rafta_Uygulamasi/))
 

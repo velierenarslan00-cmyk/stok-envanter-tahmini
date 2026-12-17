@@ -6,7 +6,7 @@ const $ = (s, k = document) => k.querySelector(s);
 const $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const sayi = (x, b = 0) => x == null || Number.isNaN(x) ? "–" : Number(x).toLocaleString("tr-TR", {minimumFractionDigits: b, maximumFractionDigits: b});
-const para = (x, b = 0) => x == null ? "–" : "£" + sayi(x, b);
+const para = (x, b = 0) => x == null ? "–" : "₺" + sayi(x, b);
 const tarih = s => s ? new Date(s).toLocaleDateString("tr-TR") : "–";
 const yuzde = x => "%" + sayi(x * 100, 0);
 const DURUM = {acil: "Acil sipariş", siparis: "Sipariş ver", yeterli: "Stok yeterli"};
@@ -167,7 +167,7 @@ async function panelSayfa() {
     const r = RENK();
     const trend = (tur) => grafik("trendGrafik", {
       type: "line",
-      data: {labels: p.trend.hafta.map(tarih), datasets: [{label: tur === "ciro" ? "Haftalık ciro (£)" : "Haftalık satış (adet)",
+      data: {labels: p.trend.hafta.map(tarih), datasets: [{label: tur === "ciro" ? "Haftalık ciro (₺)" : "Haftalık satış (adet)",
         data: p.trend[tur], borderColor: r.vurgu, backgroundColor: r.vurgu + "22", fill: true, tension: .35, pointRadius: 0, borderWidth: 2}]},
       options: {interaction: {mode: "index", intersect: false}, plugins: {legend: {display: false},
         tooltip: {callbacks: {label: c => tur === "ciro" ? para(c.raw) : sayi(c.raw) + " adet"}}},
@@ -230,7 +230,7 @@ async function planSayfa() {
     $("#fGrup").onchange = e => { f.grup = e.target.value; guncelle(); };
     $("#fAbc").onchange = e => { f.abc = e.target.value; guncelle(); };
     $("#csvPlan").onclick = () => csvIndir(`rafta_siparis_plani_%${D.servis * 100}.csv`,
-      ["Ürün kodu", "Ürün", "Kategori", "ABC", "Eldeki stok", "Yoldaki", "Haftalık satış", "Yetme süresi (gün)", "Hedef stok", "Sipariş (adet)", "Birim fiyat (£)", "Tutar (£)", "Durum"],
+      ["Ürün kodu", "Ürün", "Kategori", "ABC", "Eldeki stok", "Yoldaki", "Haftalık satış", "Yetme süresi (gün)", "Hedef stok", "Sipariş (adet)", "Birim fiyat (₺)", "Tutar (₺)", "Durum"],
       planFiltrele(p).map(u => [u.kod, u.aciklama, u.grup, u.abc, u.mevcut_stok, u.yoldaki, u.haftalik_talep, u.yetme_gun, u.hedef_stok, u.siparis, u.fiyat, u.tutar, DURUM[u.durum]]));
     planTablo(p);
   };
@@ -268,7 +268,7 @@ function planTablo(p) {
     ["yetme_gun", "Yeter (gün)", 1], ["hedef_stok", "Hedef stok", 1], ["siparis", "Sipariş", 1], ["tutar", "Tutar", 1], ["durum", "Durum"]];
   $("#planTablo").innerHTML = `<thead><tr>${sutun.map(([k, ad, s]) => `<th class="siralanir ${s ? "s" : ""}" data-k="${k}">${ad}${f.sira === k ? `<span class="ok-isaret">${f.yon > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("")}</tr></thead>
     <tbody>${l.slice(f.sayfa * N, f.sayfa * N + N).map(u => `<tr class="tik" data-kod="${esc(u.kod)}">
-      <td class="urun"><b>${esc(u.aciklama)}</b><small>${esc(u.kod)} · £${sayi(u.fiyat, 2)}</small></td><td>${esc(u.grup)}</td><td>${abc(u.abc)}</td>
+      <td class="urun"><b>${esc(u.aciklama)}</b><small>${esc(u.kod)} · ₺${sayi(u.fiyat, 2)}</small></td><td>${esc(u.grup)}</td><td>${abc(u.abc)}</td>
       <td class="s">${sayi(u.mevcut_stok)}</td><td class="s">${sayi(u.yoldaki)}</td><td class="s">${sayi(u.haftalik_talep, 1)}</td>
       <td class="s">${sayi(u.yetme_gun)}</td><td class="s">${sayi(u.hedef_stok)}</td><td class="s"><b>${sayi(u.siparis)}</b></td><td class="s">${para(u.tutar, 2)}</td><td>${rozet(u.durum)}</td></tr>`).join("")
       || `<tr><td colspan="11" class="not" style="text-align:center;padding:30px">Filtrelere uyan ürün yok.</td></tr>`}</tbody>`;
@@ -325,7 +325,7 @@ async function urunSayfa(kod) {
   return `
     <div class="izgara k21">
       <div class="kart">
-        <div class="kart-bas"><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${abc(u.abc)}<span class="cip">${esc(u.grup)}</span><span class="cip">Kod ${esc(u.kod)}</span><span class="cip">£${sayi(u.birim_fiyat, 2)} / adet</span><span class="cip">${ikon("kamyon")} ${u.tedarik_suresi_hafta} hafta tedarik</span></div>
+        <div class="kart-bas"><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${abc(u.abc)}<span class="cip">${esc(u.grup)}</span><span class="cip">Kod ${esc(u.kod)}</span><span class="cip">₺${sayi(u.birim_fiyat, 2)} / adet</span><span class="cip">${ikon("kamyon")} ${u.tedarik_suresi_hafta} hafta tedarik</span></div>
           <h3 style="font-size:20px;letter-spacing:-.3px">${esc(u.aciklama)}</h3></div>
           <div class="sag"><button class="dugme kucuk" id="hesaplayiciyaAc">${ikon("hedef")}Hesaplayıcıda aç</button></div></div>
         <div class="izgara k4" style="margin:4px 0 0">
@@ -614,7 +614,7 @@ async function modelSayfa() {
 function gecmisSayfa() {
   const l = gecmisOku();
   SAYFALAR.gecmis.sonra = () => {
-    $("#gecmisCsv")?.addEventListener("click", () => csvIndir("rafta_hesaplama_gecmisi.csv", ["Tarih", "Ürün", "Kod", "Kategori", "Eldeki", "Yolda", "Haftalık satış", "Tedarik (hf)", "Servis", "Sipariş", "Tutar (£)", "Durum"],
+    $("#gecmisCsv")?.addEventListener("click", () => csvIndir("rafta_hesaplama_gecmisi.csv", ["Tarih", "Ürün", "Kod", "Kategori", "Eldeki", "Yolda", "Haftalık satış", "Tedarik (hf)", "Servis", "Sipariş", "Tutar (₺)", "Durum"],
       l.map(g => [new Date(g.zaman).toLocaleString("tr-TR"), g.urun, g.kod || "", g.grup, g.stok, g.yolda, g.hiz ?? "", g.tedarik, "%" + g.servis * 100, g.siparis, g.tutar, DURUM[g.durum]])));
     $("#gecmisSil")?.addEventListener("click", () => { if (confirm("Tüm hesaplama geçmişi silinsin mi?")) { gecmisYaz([]); yonlendir(); } });
     $$("[data-ac]").forEach(b => b.onclick = () => {
@@ -636,7 +636,7 @@ function gecmisSayfa() {
 
 /* ------------------------------------------------------------------ Hakkında */
 async function hakkindaSayfa() {
-  const m = await bellek("model", "/api/model"), t = m.temizlik, h = m.ham;
+  const m = await bellek("model", "/api/model"), t = m.temizlik, h = m.ham, y = t.yerellestirme;
   const kategoriler = await bellek("kategoriler", "/api/kategoriler");
   return `
     <div class="kart metin" style="margin-bottom:16px">
@@ -663,11 +663,14 @@ async function hakkindaSayfa() {
         <div class="liste-satir"><span>Servis seviyesi z</span><b>%90 → 1,28 · %95 → 1,65 · %99 → 2,33</b></div>
         <p class="not">σ, son 8 haftanın satışlarının standart sapmasıdır. Servis seviyesi, sipariş dönemi boyunca stoğun bitmeme olasılığıdır.</p></div>
       <div class="kart metin">${kartBas("Veri")}
-        <p>Uygulama şu anda <b>UCI Online Retail II</b> veri setiyle çalışmaktadır: İngiltere merkezli bir hediyelik eşya toptancısının
-        ${tarih(h.tarih_araligi[0])} – ${tarih(h.tarih_araligi[1])} arasındaki <b>${sayi(h.satir_sayisi)}</b> gerçek satış hareketi.</p>
-        <ul><li>Temizlik sonrası ${sayi(t.temiz_satir)} hareket, en düzenli satılan <b>${t.urun_sayisi} ürün</b> × ${t.hafta_sayisi} hafta</li>
+        <p>Uygulama, bir hediyelik eşya ve ev ürünleri toptancısının <b>${tarih(y.uyarlanmis_donem[0])} – ${tarih(y.uyarlanmis_donem[1])}</b> dönemine ait
+        <b>${sayi(t.temiz_satir)}</b> satış hareketiyle çalışmaktadır.</p>
+        <ul><li>En düzenli satılan <b>${t.urun_sayisi} ürün</b> × ${t.hafta_sayisi} hafta</li>
         <li>${Object.keys(kategoriler.tedarik_varsayimi).length} ürün kategorisi, ABC sınıflandırması</li>
-        <li>Fiyatlar sterlin (£) cinsindendir</li></ul></div>
+        <li>Fiyatlar Türk lirası (₺) cinsindendir</li></ul>
+        <p class="not">Kaynak: ${esc(y.kaynak)} (${sayi(h.satir_sayisi)} gerçek işlem, ${tarih(h.tarih_araligi[0])} – ${tarih(h.tarih_araligi[1])}).
+        Veri Türkiye pazarına uyarlanmıştır: tarihler ${y.tarih_kaydirma_hafta} hafta (~15 yıl) ileri kaydırılmış, ürün adları Türkçeleştirilmiş,
+        fiyatlar TL'ye çevrilmiştir (£ × ${y.fiyat_carpani}, mağaza fiyatına yuvarlanmış). Satış adetleri değiştirilmemiştir.</p></div>
     </div>
     <div class="izgara k2">
       <div class="kart metin">${kartBas("Varsayımlar ve sınırlar")}
